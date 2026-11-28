@@ -1,0 +1,14 @@
+config_id,source_name,source_type,file_format,source_file,source_path,worksheet_name,excel_range,column_delimiter,row_delimiter,quote_character,escape_character,encoding,first_row_as_header,treat_null_as_string,null_value,api_base_url,api_endpoint,api_method,api_connection_name,api_auth_type,api_pagination_type,api_page_size,api_next_page_field,target_schema,target_table,load_type,is_active,load_order,expected_row_count
+1,orders,FILE,csv,orders.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,orders,full,true,10,120
+2,order_items,FILE,csv,order_items.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,order_items,full,true,20,120
+3,products,FILE,csv,products.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,products,full,true,30,4
+4,customers,FILE,csv,customers.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,customers,full,true,40,60
+5,stores,FILE,csv,stores.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,stores,full,true,50,3
+6,inventory,FILE,csv,inventory.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,inventory,full,true,60,6
+7,returns,FILE,csv,returns.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,returns,full,true,70,2
+8,return_items,FILE,csv,return_items.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,return_items,full,true,80,2
+9,refunds,FILE,csv,refunds.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,refunds,full,true,90,2
+10,inventory_adjustments,FILE,csv,inventory_adjustments.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,inventory_adjustments,full,true,100,1
+11,campaigns,FILE,csv,campaigns.csv,Files/source/retail,,,",",\n,"""",\,UTF-8,true,false,,,,,,,,,,bronze,campaigns,full,true,110,1
+12,retail_excel_example,FILE,excel,sales_workbook.xlsx,Files/source/examples,Orders,A1:F1000,,,,,UTF-8,true,false,,,,,,,,,,bronze,excel_sales_example,full,false,120,
+13,sales_api_example,API,json,,,,,,,,,,,,,https://api.example.invalid,/v1/sales,GET,cn_espc26_sales_api,managed_identity,none,100,,bronze,api_sales_example,full,false,130,
