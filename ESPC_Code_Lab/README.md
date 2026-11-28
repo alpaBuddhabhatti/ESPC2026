@@ -12,6 +12,8 @@ description: Workshop labs, Fabric code, data, and Foundry setup resources
 * `pipeline_templates`: Three existing Fabric pipeline template exports
 * `foundry`: [Foundry agent setup and test](foundry/agent-setup.md)
 * [EXPECTED RESULTS.md](EXPECTED%20RESULTS.md): data expectations referenced by the labs
+* [Metadata and Pipeline Audit Contract.md](Metadata%20and%20Pipeline%20Audit%20Contract.md): ingestion configuration and audit reference
+* `WORKSHOP_EXECUTION_AUDIT.xlsx`: step, pipeline, and result audit workbook
 
 Use your own Fabric workspace and resources. Attach the notebooks to your
 own Lakehouse and configure your own connections.
@@ -28,9 +30,8 @@ own Lakehouse and configure your own connections.
 8. [Lab 5: AI experience](labs/Lab-05-AI-Experience.md)
 9. [Lab 6: End-to-end validation](labs/Lab-06-End-to-End-Validation.md)
 
-The labs reference diagram images under `assets/diagrams`, the audit workbook
-`WORKSHOP_EXECUTION_AUDIT.xlsx`, and the `Metadata and Pipeline Audit
-Contract.md` reference. Those files are not included in this package.
+The labs reference diagram images under `assets/diagrams`. Those images are
+not included in this package.
 
 ## Pipeline template limitations
 
