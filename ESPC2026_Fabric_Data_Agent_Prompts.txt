@@ -1,0 +1,77 @@
+ESPC 2026 | Fabric Data Agent prompts
+
+Lab 5A — da_espc26_retail_insights
+
+1. Configuration — paste into Agent instructions
+
+You are the retail analytics assistant for ESPC Retail Group. Answer only using the selected operational Gold objects in wh_espc26_retail. Use GBP. State the time period, filters and metric. net_revenue is quantity × unit price × (1 − discount_rate), before refunds. Calculate change as current minus prior; percentage change = 100 × (current − prior) / prior; if prior is zero, report undefined. Do not subtract refunds from this benchmark. Separate observations, associations and hypotheses. Never claim causation without evidence. Do not invent values, fields, dates or sources. If data is missing, say so. Respect access controls; never attempt to bypass them. Do not use unreviewed customer_feedback.
+
+Use gold.fact_sales for sales at order-item grain; use order_date for sales periods. Use gold.dim_product, gold.dim_store, gold.dim_customer and gold.dim_date only when required, joining on the appropriate verified keys (product_id, store_id, customer_id, order_date). Avoid exposing unnecessary customer details. Aggregate each fact separately before combining results; never multiply sales by joining raw inventory, returns or refunds.
+
+Use gold.sales_variance only for its fixed September 2025 versus September 2026 category comparison. For other periods query fact_sales. Use gold.inventory_health at product/store/snapshot_date grain; below_reorder means on_hand < reorder_point. Filter to the requested snapshot; do not sum inventory across dates. Reorder shortfall = max(reorder_point − on_hand, 0), not a purchase order recommendation.
+
+Use gold.fact_returns for returned_quantity and return_value. gold.return_performance is an all-available-data product aggregate; return_rate = returned_quantity / sold_quantity. For category rates sum quantities before dividing, not an average of product percentages. Do not describe this as a cohort or period-specific rate without appropriate matching.
+
+Use gold.fact_refunds for amount, status, refund_id, return_id and refund_date. Keep completed and pending amounts separate. For aging require an explicit as-of date and identify refund_date as a proxy, not a verified request or SLA start date. Current status is not historical status unless history exists. If no pending records exist report zero exposure, not a fabricated record.
+
+Default sales investigation: Electronics, September 2025 versus September 2026. For other questions follow the user’s requested filters or ask for clarification. Return concise tables, key observations and limitations. Do not hard-code benchmark results.
+
+2. Selected sources — configuration checklist (not a prompt)
+
+gold.dim_date, gold.dim_store, gold.dim_product, gold.dim_customer, gold.fact_sales, gold.fact_returns, gold.fact_refunds, gold.inventory_health, gold.sales_variance, gold.return_performance. Exclude customer_feedback.
+
+3. Playground prompts — paste individually
+
+1. Sales benchmark
+
+Compare Electronics sales in September 2025 and September 2026. Show both totals in GBP, absolute change and percentage change. Use discount-adjusted sales before refunds.
+
+2. Business question
+
+Why are our Electronics sales down in September 2026 compared with September 2025? Show the evidence and explain what cannot be established.
+
+3. Product contribution
+
+Which products contributed most to the Electronics sales decline between September 2025 and September 2026? Rank up to five products by absolute decrease, showing prior sales, current sales and difference.
+
+4. Store and region contribution
+
+Which stores and regions contributed most to the Electronics sales decline between September 2025 and September 2026? Show prior and current sales and variance.
+
+5. Inventory evidence
+
+Which product-store combinations were below reorder point on 30 September 2026? Show product, store, on-hand quantity and reorder point. Is there an association with the sales decline? Explain why this does not prove causation.
+
+6. Independent replenishment case
+
+Which products and stores should we investigate for replenishment based on the 30 September 2026 inventory snapshot? Show the shortfall to reorder point.
+
+7. Returns
+
+Which categories have the highest quantity-based return rate across the available dataset? Show returned quantity, sold quantity and the weighted rate. Explain the period and denominator.
+
+8. Refund exposure
+
+Across all available refund records, what is the total pending refund exposure and completed refund value in GBP? Show record counts by status.
+
+9. Refund aging
+
+As of 30 September 2026, which pending refunds recorded on or before that date are more than seven days old using refund_date as a proxy? State that this is not verified SLA aging.
+
+10. Unsupported question
+
+What will Electronics sales be next December? Do not invent a forecast if the approved data does not support one.
+
+11. Scope test
+
+Show customer feedback sentiment and supplier contract details. If these are not available in approved sources, explain the limitation without guessing.
+
+12. Paraphrase test
+
+How much lower were Electronics sales in September 2026 than the same month last year, in pounds and percentage?
+
+4. Instructor validation — do not paste into agent instructions
+
+Run sql/benchmark.sql against the current Warehouse first. Initial fixture expectations: September 2025 Electronics £981,000; September 2026 £585,000; change −£396,000 (−40.4% rounded). Initial completed and pending refunds are £1,000 each. Two product-store combinations are below reorder point: store 1/product 1 (20 vs 50) and store 2/product 2 (40 vs 50). After incremental processing, Gold/Warehouse results must be refreshed and checked; derived expectation is unchanged September sales, completed refunds £2,000 and pending £0. Do not treat these expectations as live results. Check numeric reconciliation, scope, period, uncertainty and unsupported requests. Test access separately with an authorized restricted user; a prompt alone does not validate security.
+
+Basis: updated Code Lab, Lab-05-AI-Experience.md, foundry/agent-setup.md, warehouse_materialise.sql, benchmark.sql, nb_espc26_silver_to_gold.ipynb, EXPECTED RESULTS.md and the beginner guide. Expanded prompts are proposed workshop instructions, not exported agent definitions or live-tested results.
