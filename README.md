@@ -6,21 +6,37 @@ Welcome to the companion repository for **Building an AI-Ready Analytics Platfor
 
 This tutorial explores how to build an end-to-end analytics platform with Microsoft Fabric and extend trusted analytics data into AI-powered experiences. The session is hands-on: attendees will follow guided exercises in **their own Microsoft Fabric and Azure environments**.
 
-> **Workshop materials are being prepared.** Datasets, code, notebooks, SQL scripts, lab guides and PowerPoint slides **will be uploaded to this repository before the tutorial**. Some folders or links described below may not yet exist. Please check back for updates.
+## Workshop materials
+
+The workshop materials are prepared for the hands-on tutorial. Start with the Code Lab package: download and extract it, open its internal `README.md`, and follow Lab 0 before proceeding through the exercises. Use the presentation and supplementary guides alongside the labs.
+
+| Resource | Purpose |
+| --- | --- |
+| Code Lab package | Lab instructions, datasets, notebooks, SQL, pipeline templates and Foundry configuration |
+| Workshop PowerPoint | Platform concepts, architecture and guided demonstrations |
+| Fabric and Foundry hands-on guide | Step-by-step Data Agent, Foundry, Git, deployment and optional Rayfin exercises |
+| Fabric and Foundry integration reference | Integration patterns, security, accuracy and scaling |
+
+Inside the extracted Code Lab package, start with `labs/Lab-00-Environment-Setup.md`. Use `EXPECTED RESULTS.md` for validation and `CICD-Fabric-Portal-Steps.md` for the deployment exercise.
+
+## Platform overview
+
+Microsoft Fabric is a unified SaaS analytics platform bringing together data integration, analytics, databases, real-time intelligence, business intelligence and AI capabilities, supported by OneLake, security and governance. Fabric Data Factory is distinct from Azure Data Factory. Data Engineering and Data Warehouse are distinct Fabric experiences.
+
+Microsoft Foundry is an Azure platform for building and managing AI applications and agents using models, tools, knowledge, evaluation and monitoring. In this workshop, Foundry connects to governed Fabric analytics through Fabric IQ and a published Fabric Data Agent.
 
 ## What you will learn
 
-By the end of the tutorial, you will have explored how to:
-
-1. Design an end-to-end, AI-ready analytics platform using Microsoft Fabric.
-2. Implement a **Bronze, Silver and Gold** Medallion architecture using Lakehouse patterns.
-3. Build reusable, metadata-driven ingestion pipelines.
-4. Explore **Git integration** and introductory **CI/CD** practices for Fabric items.
-5. Use **Fabric Data Agents, Copilot and Microsoft Foundry** to enable intelligent analytics experiences, subject to feature availability in your environment.
+1. Design an AI-ready analytics platform using Microsoft Fabric.
+2. Build metadata-driven initial and incremental ingestion pipelines.
+3. Implement Bronze, Silver and Gold Lakehouse transformations with notebooks.
+4. Enrich customer feedback using AI Functions and serve curated data through a Warehouse.
+5. Configure a Fabric Data Agent and connect it to Microsoft Foundry through Fabric IQ.
+6. Explore Git integration and manual DEV-to-TEST deployment and validation.
 
 ## Who should attend?
 
-A basic understanding of data engineering or analytics concepts such as ingestion, transformation and SQL is helpful. **Previous Microsoft Fabric experience is not required.** Basic Python familiarity may help with notebook exercises, but guided materials will be provided.
+A basic understanding of data engineering or analytics concepts such as ingestion, transformation and SQL is helpful. **Previous Microsoft Fabric experience is not required.** Basic Python familiarity may help with notebook exercises, but guided materials are included.
 
 ## Before you attend: bring your own environment
 
@@ -34,18 +50,18 @@ A basic understanding of data engineering or analytics concepts such as ingestio
 | **Data Factory pipelines** | Permission to create connections and run pipelines. Some connectors may require additional approval. |
 | **Spark notebooks** | Permission and available capacity to start Spark sessions and execute notebooks. |
 | **Warehouse** | Permission to create and query a Warehouse and run the provided SQL scripts. |
-| **Fabric Data Agent** | Confirm that your tenant, region, capacity and permissions support creating and using a Data Agent. Feature availability may vary. |
+| **Fabric Data Agent** | Confirm tenant, region, capacity and permissions. Foundry integration through Fabric IQ requires eligible paid capacity; do not assume a Fabric trial supports this integration. |
 | **Fabric Copilot** | Check whether Copilot is enabled and supported in your tenant/capacity. Copilot-dependent activities may be demonstrated if it is unavailable to attendees. |
 | **Azure subscription** | An active subscription you are authorised to use for workshop exercises; organisational policies may restrict resource creation. |
 | **Microsoft Foundry** | Access to a Foundry project and a usable model deployment, with appropriate project/resource permissions, supported region and sufficient quota. Your administrator may need to provision these in advance. |
-| **GitHub / Git integration** | Access to GitHub and permission to connect Fabric to a repository, if participating in the Git exercise. Organisational tenant settings may restrict this. |
+| **GitHub / Azure DevOps Git integration** | Access to GitHub or Azure DevOps and permission to connect Fabric to a repository, if participating in the Git exercise. Organisational tenant settings may restrict this. |
 | **Browser and laptop** | Bring your laptop with an up-to-date Microsoft Edge or Google Chrome browser. Visual Studio Code is optional. |
 
 **Cost note:** Fabric trials have eligibility and duration limits. Azure resources and AI model usage may incur charges. Check your organisation's policies, subscription budget and quotas. Do not activate a time-limited trial too early.
 
 ## Five-minute readiness check
 
-Before travelling, confirm that you can:
+Before starting the labs, confirm that you can:
 
 - [ ] Sign in to [Microsoft Fabric](https://app.fabric.microsoft.com/) and open a workspace backed by an appropriate capacity.
 - [ ] Create a **Lakehouse** and upload a small test CSV file.
@@ -54,29 +70,31 @@ Before travelling, confirm that you can:
 - [ ] Create or open a **Warehouse** and execute a simple SQL query.
 - [ ] Confirm whether **Data Agents** and **Copilot** are available in your tenant.
 - [ ] Sign in to [Microsoft Foundry](https://ai.azure.com/) and verify project access and a usable model deployment.
-- [ ] Access [GitHub](https://github.com/) and check whether Fabric Git integration is permitted if you plan to complete that exercise.
+- [ ] Access [GitHub](https://github.com/) or [Azure DevOps](https://dev.azure.com/) and check whether Fabric Git integration is permitted if you plan to complete that exercise.
 - [ ] Confirm your laptop can access the workshop repository: <https://github.com/alpaBuddhabhatti/ESPC2026/>.
 
 If any of these checks fail, contact your organisation's Fabric or Azure administrator **before the tutorial**. Feature-specific exercises may have alternate guided or demonstration paths.
 
-## Planned hands-on journey
-
-The workshop will use a connected **retail analytics** scenario, subject to final lab validation:
+## Hands-on journey
 
 | Lab | Focus | Expected outcome |
 | --- | --- | --- |
-| 0 | Environment check | Confirm workspace, capacity and required access. |
-| 1 | Data ingestion | Load sample retail datasets using Fabric pipelines and metadata-driven patterns. |
-| 2 | Medallion architecture | Use Lakehouse and notebooks to transform Bronze → Silver → Gold data. |
-| 3 | Analytics serving | Use Warehouse and SQL to query curated retail data. |
-| 4 | Git and CI/CD | Explore source control and introductory deployment practices. |
-| 5 | AI-ready analytics | Explore Fabric Data Agents, Copilot and Foundry for grounded analytics questions. |
+| 0 | Environment setup | Confirm workspace, capacity and access. |
+| 1 | Fabric foundation | Create the Lakehouse and prepare source files. |
+| 2 | Bronze ingestion | Run metadata-driven ingestion. |
+| 2.1 | Incremental retail | Explore incremental ingestion and validation. |
+| 3 | Silver transformation | Standardise and validate retail data. |
+| 3B | AI Functions | Enrich customer feedback. |
+| 4 | Gold analytics | Build curated data and Warehouse analytics. |
+| 5 | AI experience | Configure Data Agent and Foundry integration. |
+| 6 | End-to-end validation | Explore Git and manual DEV-to-TEST deployment. |
+| 7 (optional) | Rayfin | Explore a Fabric App using fixed demonstration data. |
 
-**Scenario:** Investigate retail sales performance using synthetic sales, products, stores and inventory data. The exercises will illustrate how reliable data engineering supports trustworthy AI insights.
+**Scenario:** Maya, a retail director, asks why Electronics sales are down. Build a trusted analytics foundation, investigate sales, inventory and refunds, and use AI to explain the evidence. The baseline compares September 2025 (£981,000) with September 2026 (£585,000), a 40.4% decline in discount-adjusted line sales before refunds. Supporting evidence does not by itself establish causation.
 
-## Materials that will be uploaded
+## Workshop materials checklist
 
-This repository will be updated before the tutorial with the final set of materials:
+The prepared workshop materials contain:
 
 - **Sample datasets** — synthetic retail data for the hands-on exercises.
 - **Notebooks** — guided Bronze, Silver and Gold processing examples.
@@ -86,11 +104,15 @@ This repository will be updated before the tutorial with the final set of materi
 - **Lab documentation** — step-by-step instructions, expected outcomes and troubleshooting.
 - **Presentation slides** — tutorial PowerPoint and supporting architecture diagrams.
 
-**Estimated download size:** approximately **50–100 MB per attendee** (planning estimate; final size to be confirmed). Most activities will run in browser-based Microsoft services; no large software installation is expected during the tutorial.
+Most activities run in browser-based Microsoft services. The optional Rayfin exercise requires Node.js/npm.
 
 ## Scope and limitations
 
-This is a practical introduction to an AI-ready Fabric architecture. The tutorial **does not** cover Azure tenant setup, provisioning Azure OpenAI from scratch, advanced Power BI modelling, real-time streaming architecture, enterprise networking, a full Microsoft Purview governance rollout, legacy platform migrations or advanced DevOps automation beyond introductory CI/CD concepts.
+This is a practical introduction to an AI-ready Fabric architecture. The tutorial **does not** cover Azure tenant setup, advanced Power BI modelling, real-time streaming architecture, enterprise networking, a full Microsoft Purview governance rollout, legacy platform migrations or advanced DevOps automation beyond introductory CI/CD concepts.
+
+The supplementary beginner guide covers Foundry project creation and model deployment where permissions allow. The Rayfin exercise is optional and requires Node.js/npm and supported Fabric Apps settings.
+
+The complete package has not been validated end to end in a clean attendee environment. Pipeline connections must be rebound; the proposed Warehouse refresh SQL requires live validation. Manual deployment is not automated CI/CD.
 
 Because each attendee uses their own environment, feature availability and permissions may differ. We will use synthetic datasets rather than confidential organisational data.
 
@@ -98,13 +120,15 @@ Because each attendee uses their own environment, feature availability and permi
 
 - [Microsoft Fabric](https://app.fabric.microsoft.com/)
 - [Microsoft Fabric documentation](https://learn.microsoft.com/fabric/)
+- [What is Microsoft Fabric?](https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview)
 - [Microsoft Foundry](https://ai.azure.com/)
-- [Microsoft Foundry documentation](https://learn.microsoft.com/azure/ai-foundry/)
+- [Microsoft Foundry documentation](https://learn.microsoft.com/en-us/azure/foundry/)
+- [What is Microsoft Foundry?](https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry)
 - [Workshop repository](https://github.com/alpaBuddhabhatti/ESPC2026/)
 
 ## Questions and updates
 
-Please check this repository again closer to **30 November 2026** for the final lab package and any updated prerequisite instructions. For issues with your own tenant, capacity, subscription or permissions, contact your organisation's administrator ahead of the session.
+Use the lab instructions and expected results to follow the exercises. For issues with your own tenant, capacity, subscription or permissions, contact your organisation's administrator ahead of the session.
 
 ---
 
