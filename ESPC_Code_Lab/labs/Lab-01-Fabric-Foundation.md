@@ -53,7 +53,7 @@ without first checking whether the upload completed.
 
 ## Resource topology
 
-![Fabric workspace, Lakehouse, Warehouse, and source files](../assets/diagrams/foundation.png)
+**Architecture reference:** Fabric workspace, Lakehouse, Warehouse, and source files (see workshop presentation).
 
 ## Validation
 

@@ -34,7 +34,7 @@ The unstructured feedback may provide additional context:
 
 ## Why Fabric AI Functions
 
-![Fabric AI Functions feedback enrichment workflow](../assets/diagrams/ai-functions-enrichment.png)
+**Architecture reference:** Fabric AI Functions feedback enrichment workflow (see workshop presentation).
 
 Fabric AI Functions enrich data rows inside the Fabric development and
 analytics workflow.

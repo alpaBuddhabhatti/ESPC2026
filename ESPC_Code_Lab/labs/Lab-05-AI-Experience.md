@@ -104,7 +104,7 @@ three prioritized actions. Include the metrics and period used.
 
 ## AI flow
 
-![Fabric Data Agent and Microsoft Foundry evidence flow](../assets/diagrams/ai-experience.png)
+**Architecture reference:** Fabric Data Agent and Microsoft Foundry evidence flow (see workshop presentation).
 
 ## Validation
 

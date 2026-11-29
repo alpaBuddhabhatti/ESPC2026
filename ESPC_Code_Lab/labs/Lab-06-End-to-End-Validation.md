@@ -43,7 +43,7 @@ Select a product with a recorded return or a below-reorder inventory snapshot. T
 
 ## Trace map
 
-![End-to-end trace from source to AI recommendation](../assets/diagrams/end-to-end-trace.png)
+**Architecture reference:** End-to-end trace from source to AI recommendation (see workshop presentation).
 
 ## Part 2: Run the acceptance checks
 
@@ -81,7 +81,7 @@ a Fabric CLI alternative for the Test preparation steps.
 
 ## Deployment flow
 
-![Git and deployment flow from development to test](../assets/diagrams/deployment.png)
+**Architecture reference:** Git and deployment flow from development to test (see workshop presentation).
 
 ## Completion test
 

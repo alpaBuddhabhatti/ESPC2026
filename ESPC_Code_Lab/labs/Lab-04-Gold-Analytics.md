@@ -46,7 +46,7 @@ concurrently.
 
 ## Gold model
 
-![Gold dimensions and sales, return, refund, and inventory analytics](../assets/diagrams/gold-model.png)
+**Architecture reference:** Gold dimensions and sales, return, refund, and inventory analytics (see workshop presentation).
 
 ## Core measures
 

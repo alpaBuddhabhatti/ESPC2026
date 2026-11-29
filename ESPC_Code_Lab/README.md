@@ -12,6 +12,7 @@ description: Workshop labs, Fabric code, data, and Foundry setup resources
 * `pipeline_templates`: Three existing Fabric pipeline template exports
 * `foundry`: [Foundry agent setup and test](foundry/agent-setup.md)
 * [Fabric portal Git and deployment guide](CICD-Fabric-Portal-Steps.md): Lab 6 versioning, manual promotion, validation steps, portal limits, and a Fabric CLI alternative
+* [Production notes, tips, and permissions](Production-Notes-and-Permissions.md): load patterns beyond the labs, other source types, tips for each lab, optimization points, and the access needed for Fabric, Data Agent, Fabric IQ, and Foundry
 * [EXPECTED RESULTS.md](EXPECTED%20RESULTS.md): data expectations referenced by the labs
 * [Metadata and Pipeline Audit Contract.md](Metadata%20and%20Pipeline%20Audit%20Contract.md): ingestion configuration and audit reference
 * `WORKSHOP_EXECUTION_AUDIT.xlsx`: step, pipeline, and result audit workbook
@@ -31,8 +32,8 @@ own Lakehouse and configure your own connections.
 8. [Lab 5: AI experience](labs/Lab-05-AI-Experience.md)
 9. [Lab 6: End-to-end validation](labs/Lab-06-End-to-End-Validation.md)
 
-The labs reference diagram images under `assets/diagrams`. Those images are
-not included in this package.
+The architecture diagrams that the labs refer to are in the workshop
+presentation.
 
 ## Pipeline template limitations
 

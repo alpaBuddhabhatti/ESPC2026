@@ -294,7 +294,7 @@ rows. Never run this exercise against shared or production data.
 
 ## Pipeline flow
 
-![Metadata-driven Bronze ingestion pipeline](../assets/diagrams/bronze-ingestion.png)
+**Architecture reference:** Metadata-driven Bronze ingestion pipeline (see workshop presentation).
 
 ## Validate the successful run
 
