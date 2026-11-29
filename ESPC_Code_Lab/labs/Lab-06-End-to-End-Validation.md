@@ -2,7 +2,7 @@
 title: Lab 6 - Validate and Deploy the Complete Solution
 description: Trace one business case through all layers and verify environment deployment
 author: Alpa Buddhabhatti
-ms.date: 2026-11-27
+ms.date: 2026-11-28
 ms.topic: tutorial
 keywords:
   - Microsoft Fabric
@@ -20,11 +20,10 @@ Prove that the complete solution is traceable, reconciled, AI-grounded, and depl
 
 * Completed Labs 1 through 5
 
-The benchmark checks below use the original snapshot path. The updated Lab 3
-notebook processed the current appended Bronze history in a standalone DEV run,
-and the updated DEV parent pipeline and its Silver activity succeeded.
-Post-run checks confirmed the Silver counts, keys and quarantine results.
-Incremental Gold results have not been verified.
+The benchmark checks below use the original snapshot path. The workshop DEV
+parent pipeline reported success through Silver, Gold, AI enrichment, and
+feedback Gold. This does not establish that your results reconcile: validate
+your own data and use snapshot benchmarks only when their inputs match.
 
 ## Part 1: Trace one business case
 
@@ -61,21 +60,24 @@ Select a product with a recorded return or a below-reorder inventory snapshot. T
 
 ## Part 3: Version the solution
 
-1. Connect `ESPC26_Retail_AI_DEV_<suffix>` to the `dev` branch.
-2. Review the Fabric items detected by Git.
-3. Commit a controlled definition change.
-4. Review the repository changes.
-5. Merge or promote the approved change to the target branch.
+Follow sections 1-3 of the [Fabric portal Git and deployment guide](../CICD-Fabric-Portal-Steps.md).
+Use your approved repository and branch, review the initial sync direction,
+then commit and verify a controlled DEV change. Record the branch and commit
+ID. The repository branch may be named `main`; use the one you connected.
 
 ## Part 4: Promote through CI/CD
 
-Work and run the labs in DEV only. Do not directly create, modify, or run
-items in TST or PRD. Promote approved definitions and perform target
-validation only through the approved CI/CD workflow. Target workspaces,
-connections, permissions, and any automated validation must be configured
-for that workflow; record the deployment as blocked if they are not ready.
-Do not claim a target deployment or validation succeeded without CI/CD
-evidence.
+Follow sections 4-7 of the [Fabric portal Git and deployment guide](../CICD-Fabric-Portal-Steps.md)
+to assign approved workspaces, manually promote DEV definitions to TST,
+review deployment history, and inspect Test bindings and connections.
+
+Work in DEV by default. Perform Test data preparation, configuration, and
+execution only when explicitly approved as part of your target validation
+workflow. Do not deploy to or run items in PRD for this exercise. If the
+target, permissions, or connections are not ready, record the affected
+checks as blocked. Portal deployment is manual and is not automated CI/CD.
+Section 8 of the guide lists the limits of the portal route. Section 9 gives
+a Fabric CLI alternative for the Test preparation steps.
 
 ## Deployment flow
 
@@ -88,21 +90,20 @@ The lab is complete when:
 * One order can be traced from source to AI response
 * Revenue and refund totals reconcile
 * AI responses use the documented measures
-* Approved target deployment and validation have CI/CD evidence
+* Approved target deployment and validation each have their own evidence
 * No unexplained failed validation remains
 
 ## Final result
 
 You built, validated, explained, and versioned the DEV solution. Record target
-deployment and validation separately when the CI/CD workflow completes.
-
+deployment and validation separately when the approved workflow completes.
 
 ## Deployment boundary
 Git tracks supported item definitions; deployment pipelines promote supported
-items between assigned stages. Neither automatically copies source data or all
-credentials. Handle target connections, data and validation through the
-approved CI/CD process. Allow 25 minutes for deployment and 25 minutes for
-acceptance.
+items between assigned stages. Neither automatically copies Lakehouse table
+data or all credentials. Handle target connections, data, and validation
+through the approved workflow. Allow 25 minutes for deployment and 25 minutes
+for acceptance; preparation and deployment times can vary.
 
 
 ## Implementation resources and boundaries
@@ -161,5 +162,6 @@ AI and target deployment are passed only when their own evidence is available.
    alone.
 4. Record DEV run IDs, trace results, SQL totals, and discrepancies in the
    audit workbook. For each target deployment and validation, record the
-   approved CI/CD run and its actual evidence, or mark it **blocked** or
-   **not run**. Do not directly run or modify TST or PRD.
+   approved deployment and its actual evidence, or mark it **blocked** or
+   **not run**. Execute Test checks only when approved; do not run or modify
+   PRD.
