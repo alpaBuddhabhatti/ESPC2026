@@ -12,6 +12,10 @@ keywords:
 estimated_reading_time: 30
 ---
 
+## Before starting
+
+Optional advanced exercise only. Complete the core route through Lab 6 (or record unavailable optional capabilities), and save the clean Lab 4 benchmark first. Do not rerun the full-load pipeline after appending changes. Import the child before binding it in the parent; select your own resources through Fabric, not JSON GUID replacement. Refresh Silver, operational Gold and Warehouse copies before retesting agents. The exported parent is older than the live DEV implementation; do not assume it includes downstream notebook activities.
+
 ## Status
 
 > [!IMPORTANT]
