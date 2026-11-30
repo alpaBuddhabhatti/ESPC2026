@@ -12,6 +12,10 @@ keywords:
 estimated_reading_time: 12
 ---
 
+## Optional exercise
+
+Skip directly to [Lab 4](Lab-04-Gold-Analytics.md) if AI Functions are unavailable. Operational Gold does not depend on feedback enrichment.
+
 ## Objective
 
 Use Fabric AI Functions to turn unstructured customer feedback into candidate
@@ -24,7 +28,7 @@ provides context for declining sales, inventory issues, or refund experiences.
 
 ## Use case
 
-The retailer already knows from structured data that Electronics sales declined.
+The retail scenario investigates a possible Electronics sales decline; Lab 4 validates the numerical evidence.
 The unstructured feedback may provide additional context:
 
 * Is the feedback positive, negative, or mixed?
@@ -127,7 +131,7 @@ Record:
 | Original text | Preserved |
 | Review status | `pending` |
 | Generated values | Visible beside source text |
-| Downstream use | Automatically published to Gold as unreviewed |
+| Downstream use | Published to Gold in Lab 4 only after successful enrichment |
 
 ## Connection to the main story
 
