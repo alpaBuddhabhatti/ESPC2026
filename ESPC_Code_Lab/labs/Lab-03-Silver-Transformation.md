@@ -183,7 +183,7 @@ are rejected. `gbp` and `usd` number formats accept their matching symbols;
 currency remains metadata, so this example does not handle mixed-currency
 values in one column. Keyless sources require a separate key strategy.
 
-Next: [Lab 3B - AI Functions](Lab-03B-AI-Functions.md).
+Next: [Lab 4 — Gold analytics](Lab-04-Gold-Analytics.md), or first complete [optional Lab 3B — AI Functions](Lab-03B-AI-Functions.md) if available.
 
 ## Expected result and verification
 
