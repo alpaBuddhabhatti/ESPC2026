@@ -23,7 +23,7 @@ Follow [Lab 0](labs/Lab-00-Environment-Setup.md) and [Lab 1](labs/Lab-01-Fabric-
 |---|---|
 | orders, order_items, products, customers, stores, inventory, returns, return_items, refunds, inventory_adjustments, campaigns (each .csv) | ingestion_config.csv |
 
-Do not upload `manifest.json` (a reference list of expected row counts), [Lab 3B's feedback CSV](data/lab_03b/customer_feedback.csv), or incremental files at this stage. The Bronze metadata input is **`ingestion_config.csv`**, not a JSON file. Verify all 12 files are visible.
+Do not upload [Lab 3B's feedback CSV](data/lab_03b/customer_feedback.csv), or incremental files at this stage. The Bronze metadata input is **`ingestion_config.csv`**. Verify all 12 files are visible.
 
 ## 3. Create your connection and initialise metadata
 
