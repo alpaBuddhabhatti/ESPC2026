@@ -5,6 +5,9 @@ description: Workshop labs, Fabric code, data, and Foundry setup resources
 
 ## Start here — attendee execution order (30 November update)
 
+**New attendee? [START HERE — download, import, configure and run the labs](START_HERE.md).**
+
+
 Download the repository using **Code > Download ZIP** on the [repository home](https://github.com/alpaBuddhabhatti/ESPC2026), extract the outer ZIP, and open this README. Keep the individual pipeline ZIPs intact for Fabric import.
 
 **Core route:** Lab 0 → Lab 1 → Lab 2 → Lab 3 → Lab 4 → Lab 5 → Lab 6. Lab 3B is optional and may be completed between Labs 3 and 4 if AI access is available. Complete and record the clean snapshot benchmark before attempting Lab 2.1. Lab 2.1 is an advanced extension; after it, refresh Silver, Gold and Warehouse copies and revalidate the agents against current data. Do not compare changed data to the original snapshot benchmark.
