@@ -54,7 +54,7 @@ Do not describe these capabilities as interchangeable.
 
 ## Input
 
-* `data/customer_feedback.csv`
+* [`data/lab_03b/customer_feedback.csv`](../data/lab_03b/customer_feedback.csv)
 * `notebooks/nb_espc26_ai_enrichment.ipynb`
 * A working `lh_espc26_retail`
 * Access to Fabric AI Functions in your own capacity and tenant
@@ -64,7 +64,7 @@ operational ingestion sources.
 
 ## Steps
 
-1. Upload `customer_feedback.csv` to `Files/source/retail/`.
+1. Download [`customer_feedback.csv`](../data/lab_03b/customer_feedback.csv) from the dedicated Lab 3B data folder and upload **the CSV file** to `Files/source/retail/` in your own Lakehouse. The notebook reads that Lakehouse path; do not copy the `lab_03b` folder into the Lakehouse.
 2. Import `notebooks/nb_espc26_ai_enrichment.ipynb`.
 3. Attach the Notebook to `lh_espc26_retail`.
 4. Verify that AI Functions are available in your Fabric capacity and runtime.
@@ -187,7 +187,7 @@ Generated wording and classifications can vary.
    ```
 
    Both values should be **8**. Compare the Bronze text with
-   [the source file](../data/customer_feedback.csv).
+   [the source file](../data/lab_03b/customer_feedback.csv).
 2. If enrichment succeeded, run this in another cell:
 
    ```sql
