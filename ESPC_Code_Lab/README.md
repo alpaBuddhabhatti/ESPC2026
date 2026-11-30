@@ -3,6 +3,24 @@ title: ESPC Code Lab
 description: Workshop labs, Fabric code, data, and Foundry setup resources
 ---
 
+## Start here — attendee execution order (30 November update)
+
+Download the repository using **Code > Download ZIP** on the [repository home](https://github.com/alpaBuddhabhatti/ESPC2026), extract the outer ZIP, and open this README. Keep the individual pipeline ZIPs intact for Fabric import.
+
+**Core route:** Lab 0 → Lab 1 → Lab 2 → Lab 3 → Lab 4 → Lab 5 → Lab 6. Lab 3B is optional and may be completed between Labs 3 and 4 if AI access is available. Complete and record the clean snapshot benchmark before attempting Lab 2.1. Lab 2.1 is an advanced extension; after it, refresh Silver, Gold and Warehouse copies and revalidate the agents against current data. Do not compare changed data to the original snapshot benchmark.
+
+| Checkpoint | Action |
+|---|---|
+| Lab 1 | Upload 11 operational CSVs plus ingestion_config.csv to Files/source/retail. Keep feedback and incremental files separate. |
+| Lab 2 setup | Import and attach nb_espc26_retail_bronze_setup; run once. It populates config.ingestion_sources from the CSV (13 rows, 11 active) and creates audit tables. No manual INSERT is needed. |
+| Lab 2 pipeline | Import the individual pipeline ZIP; rebind every source and destination, including audit activities, to your own DEV resources. Validate before running. |
+| Lab 3 | Run the Silver notebook after all 11 Bronze tables reconcile. |
+| Lab 4 | Run operational Gold, then materialise Warehouse tables once and compare SQL results. |
+| Lab 5 | Publish the Data Agent, then configure Foundry if eligible. |
+| Lab 6 | Deploy definitions to TEST only with approval; rebind, prepare target data and validate separately. |
+
+Do not proceed past a failed required checkpoint. Record optional features as blocked or not run. The templates remain unverified in a clean attendee workspace.
+
 ## Contents
 
 * `labs`: Attendee lab guides, Lab 0 through Lab 6
@@ -25,7 +43,7 @@ own Lakehouse and configure your own connections.
 1. [Lab 0: Environment setup](labs/Lab-00-Environment-Setup.md)
 2. [Lab 1: Fabric foundation](labs/Lab-01-Fabric-Foundation.md)
 3. [Lab 2: Bronze ingestion](labs/Lab-02-Bronze-Ingestion.md)
-4. [Lab 2.1: Incremental retail](labs/Lab-02_1-Incremental-Retail.md)
+4. [Lab 2.1: Incremental retail (optional, after clean baseline)](labs/Lab-02_1-Incremental-Retail.md)
 5. [Lab 3: Silver transformation](labs/Lab-03-Silver-Transformation.md)
 6. [Lab 3B: AI Functions](labs/Lab-03B-AI-Functions.md)
 7. [Lab 4: Gold analytics](labs/Lab-04-Gold-Analytics.md)
