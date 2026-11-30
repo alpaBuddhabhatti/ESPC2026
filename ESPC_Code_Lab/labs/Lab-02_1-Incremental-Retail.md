@@ -14,7 +14,7 @@ estimated_reading_time: 30
 
 ## Before starting
 
-Optional advanced exercise only. Complete the core route through Lab 6 (or record unavailable optional capabilities), and save the clean Lab 4 benchmark first. Do not rerun the full-load pipeline after appending changes. Import the child before binding it in the parent; select your own resources through Fabric, not JSON GUID replacement. Refresh Silver, operational Gold and Warehouse copies before retesting agents. The exported parent is older than the live DEV implementation; do not assume it includes downstream notebook activities.
+Optional advanced exercise only. Complete the core route through Lab 6 (or record unavailable optional capabilities), and save the clean Lab 4 benchmark first. Do not rerun the full-load pipeline after appending changes. Import the child before binding it in the parent; select your own resources through Fabric, not JSON GUID replacement. Refresh Silver and Warehouse Gold before retesting agents. The exported parent is older than the live DEV implementation; do not assume it includes downstream notebook activities.
 
 ## Required files and configuration
 
@@ -40,19 +40,10 @@ Use the two existing ZIPs in [pipeline_templates](../pipeline_templates/): `pl_e
 
    Use only a fresh attendee incremental configuration; if the table already exists inspect it before changing it. Expect exactly three active incremental rows, with the original Bronze target schemas and tables. This proposed setup SQL has not been executed in Fabric. Allow SQL endpoint synchronization before running the parent. Do not modify the original full-load configuration.
 4. Import the child into a blank pipeline first, then the parent. Select your own Lakehouse and connection. In the child inspect ReadConfig, Get Metadata, CopyCsvToBronze and all four audit Copy activities (both Source and Destination). In the parent inspect ReadConfig and Get Metadata. Select the imported child in Invoke pipeline1. Preserve fileList and sourceConfig parameter expressions and wait-on-completion.
-5. Check the parent success branch of FailIfAnySourceFailed. The latest DEV definition contains these notebook activities in order:
-
-   | Activity | Notebook |
-   |---|---|
-   | TransformBronzeToSilver | nb_espc26_silver_metadata |
-   | BuildOperationalGold | nb_espc26_silver_to_gold |
-   | EnrichCustomerFeedback | nb_espc26_ai_enrichment |
-   | PublishFeedbackGold | nb_espc26_feedback_to_gold |
-
-   If missing from the older ZIP, add the first two activities with success dependencies, or run the notebooks manually after successful ingestion. Add the last two only if AI access and feedback input are available. If already present, rebind to your imported notebooks; do not duplicate them. Attach each notebook to your Lakehouse.
+5. Before running the imported parent, remove any BuildOperationalGold and PublishFeedbackGold notebook activities and their dependent links. For this exercise remove EnrichCustomerFeedback too; optional AI runs separately. Keep ingestion and its failure gate. Run Silver manually after successful ingestion (remove any existing TransformBronzeToSilver activity to avoid duplicate or premature execution). Then run Warehouse refresh SQL in Lab 4.
 6. Validate and save both pipelines. Check that the parent discovers CSV files from the configured BO1 folders and passes fileList and sourceConfig to the child. The child checks the filename ledger and appends eligible files. Do not run if the imported template differs and cannot be reconciled.
 
-Warehouse copies are not refreshed by these activities. Refresh and reconcile them separately before testing agents. AI failure does not invalidate already successful operational Gold, but the overall pipeline can fail and feedback can be stale.
+Run [warehouse_refresh.sql](../sql/warehouse_refresh.sql) in the Warehouse after successful Silver validation and endpoint synchronization.
 
 ## Objective
 
@@ -64,9 +55,7 @@ pipeline named `pl_espc26_ingest_retail_Lab_2_1`. The intended connected flow is
 Lab 2 initial load
     -> Lab 02_1 incremental Bronze ingestion
     -> Lab 3 Silver validation and current-state processing
-    -> Operational Gold
-    -> AI feedback enrichment
-    -> Gold feedback publication
+    -> Warehouse Gold (SQL refresh)
 ```
 
 Keep the Lab 2 pipeline and instructions unchanged. After the incremental
@@ -115,10 +104,7 @@ Use these steps for a controlled end-to-end exercise in your workshop workspace:
 2. Deploy and validate the separate incremental pipeline. Configure its input
    folders for BO1 separately from the original Lab 2 files.
 3. Deliver the order, order-item and completed-refund examples with
-   `20261127` in their filenames to their respective BO1 folders. Confirm the three folder paths in the incremental configuration. Run the parent
-   pipeline once; its Silver and Gold activities follow successful source
-   processing. If the AI activities are configured, they follow operational
-   Gold and publish feedback only after enrichment succeeds.
+   `20261127` in their filenames to their respective BO1 folders. Confirm the three folder paths in the incremental configuration. Run the ingestion parent once, verify success, run the Silver notebook manually, then refresh Warehouse Gold.
 4. Confirm that the original orders remain, order `1001` and its item each
    appear once, and refund `2` is completed.
 5. Optional replay test: Run the new pipeline again without adding files. Confirm that no duplicate
@@ -174,8 +160,7 @@ once, adds another Bronze refund row but must not change the Silver result.
 
 1. In your DEV workspace, open `pl_espc26_ingest_retail_Lab_2_1` and select
    **Output**. Refresh and open the relevant completed run. Confirm the parent
-   status and inspect the three child invocations and `TransformBronzeToSilver`
-   activity. Record the run ID and any errors. A successful parent and
+   status and inspect the three child invocations and the separate Silver notebook run. Record the run ID and any errors. A successful parent and
    notebook do not by themselves prove that files were copied or skipped.
 2. Inspect each child run's activity output and audit records for the exact
    configured filename and copied row count. The three supplied `20261127`
