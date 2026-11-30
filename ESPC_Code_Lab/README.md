@@ -14,7 +14,7 @@ Download the repository using **Code > Download ZIP** on the [repository home](h
 
 | Checkpoint | Action |
 |---|---|
-| Lab 1 | Upload 11 operational CSVs plus ingestion_config.csv to Files/source/retail. Keep feedback and incremental files separate. |
+| Lab 1 | Upload 11 operational CSVs plus `ingestion_config.csv` (not `manifest.json`) to Files/source/retail. The Lab 3B feedback CSV is in [data/lab_03b](data/lab_03b/); keep feedback and incremental files separate. |
 | Lab 2 setup | Import and attach nb_espc26_retail_bronze_setup; run once. It populates config.ingestion_sources from the CSV (13 rows, 11 active) and creates audit tables. No manual INSERT is needed. |
 | Lab 2 pipeline | Import the individual pipeline ZIP; rebind every source and destination, including audit activities, to your own DEV resources. Validate before running. |
 | Lab 3 | Run the Silver notebook after all 11 Bronze tables reconcile. |
@@ -40,7 +40,7 @@ Fabric generates resource and connection IDs. Select your own resources in the p
 * [Production notes, tips, and permissions](Production-Notes-and-Permissions.md): load patterns beyond the labs, other source types, tips for each lab, optimization points, and the access needed for Fabric, Data Agent, Fabric IQ, and Foundry
 * [EXPECTED RESULTS.md](EXPECTED%20RESULTS.md): data expectations referenced by the labs
 * [Metadata and Pipeline Audit Contract.md](Metadata%20and%20Pipeline%20Audit%20Contract.md): ingestion configuration and audit reference
-* `WORKSHOP_EXECUTION_AUDIT.xlsx`: step, pipeline, and result audit workbook
+* [Optional audit workbook](Optional_Resources/WORKSHOP_EXECUTION_AUDIT.xlsx): instructor testing and optional detailed result tracking; **not required for Lab 0**
 
 Use your own Fabric workspace and resources. Attach the notebooks to your
 own Lakehouse and configure your own connections.
