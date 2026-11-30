@@ -1,162 +1,121 @@
 ---
-title: Lab 6 - Validate and Deploy the Complete Solution
-description: Trace one business case through all layers and verify environment deployment
+title: Lab 6 - Investigate Why Sales Are Down Using Foundry and Fabric IQ
+description: Connect a published Fabric Data Agent to Microsoft Foundry through Fabric IQ and investigate the Electronics sales decline
 author: Alpa Buddhabhatti
-ms.date: 2026-11-28
+ms.date: 2026-12-01
 ms.topic: tutorial
 keywords:
   - Microsoft Fabric
-  - CI/CD
-  - validation
-  - Git
+  - Fabric Data Agent
+  - Microsoft Foundry
+  - Fabric IQ
 estimated_reading_time: 12
 ---
 
+# Lab 6 — Investigate Why Sales Are Down with Foundry + Fabric IQ
+
 ## Objective
 
-Prove that the complete solution is traceable, reconciled, AI-grounded, and deployable to another environment.
+Use **Microsoft Foundry** to investigate the business question:
 
-## Input
+> **Why did Electronics sales decline between September 2025 and September 2026, and what should we do next?**
 
-* Completed core data Labs 1–4; Lab 5 results if available
+Foundry uses **Fabric IQ (OneLake Catalog)** to call the **published Fabric Data Agent** from [Lab 5](Lab-05-AI-Experience.md). The Data Agent retrieves governed evidence from **Warehouse Gold**, including customer feedback if it was added and authorized in Lab 5.
 
-Use the original snapshot benchmarks only when inputs match. Gold is in the Warehouse.
+```text
+Retail manager asks: Why are Electronics sales down?
+                       |
+                       v
+                 Foundry agent
+                       |
+                       v
+          Fabric IQ (OneLake Catalog)
+                       |
+                       v
+         Published Fabric Data Agent
+                       |
+                       v
+    wh_espc26_retail.gold
+    Sales | Products | Stores | Inventory
+    Returns | Refunds | Optional Customer Feedback
+                       |
+                       v
+    Findings + Uncertainties + Recommended Actions
+```
 
-## Part 1: Trace one business case
+## Prerequisites
 
-Trace the supplied order 2, order item 2, return 1 and refund 1 through the source and curated records.
+1. Complete [Lab 4](Lab-04-Gold-Analytics.md) and run [benchmark.sql](../sql/benchmark.sql) in `wh_espc26_retail`.
+2. Complete [Lab 5](Lab-05-AI-Experience.md). Test and **publish** `da_espc26_retail_insights` in your Fabric DEV workspace.
+3. Have an approved **Microsoft Foundry project**, an available model deployment, and permission to access the published Fabric Data Agent. Your environment must support the **Fabric IQ (OneLake Catalog)** tool.
+4. **Optional:** If you completed [Lab 3B](Lab-03B-AI-Functions.md) and published `gold.customer_feedback` in Lab 4, confirm the Fabric Data Agent has been explicitly authorized to use it. If not, continue with operational evidence only.
 
-1. Find the original record in `orders.csv`.
-2. Find its related line in `order_items.csv`.
-3. Locate the records in Bronze.
-4. Locate the accepted records in Silver.
-5. Find the product in `gold.dim_product`.
-6. Find the sale in `gold.fact_sales`.
-7. Find the return in `gold.fact_returns`.
-8. Find the refund in `gold.fact_refunds`.
-9. Run the Warehouse query for the same business key.
-10. If available, ask the Data Agent to explain the case.
-11. If available, ask Foundry for the recommended action.
+## Step 1 — Connect the Fabric Data Agent in Foundry
 
-## Trace map
+1. Open your **Microsoft Foundry** project.
+2. Create or open a text agent named `retail-insights-agent`; select an available approved model deployment.
+3. In the agent playground, open **Setup → Tools → Add**.
+4. Select **Fabric IQ (OneLake Catalog)**, filter by **Data agent**, and select your published `da_espc26_retail_insights` from Fabric.
+5. Save the connection. Confirm you have access to the agent and its underlying Warehouse data. Do not select an unrelated Data Agent.
 
-**Architecture reference:** End-to-end trace from source to AI recommendation (see workshop presentation).
+**Note:** Fabric IQ availability and menu labels can depend on the Foundry experience and preview eligibility. If this tool is missing, record the connection as unavailable; do not claim the integration succeeded.
 
-## Part 2: Run the acceptance checks
+## Step 2 — Set the Foundry agent instructions
 
-| Check | Pass condition |
+Paste into the Foundry agent instructions:
+
+```text
+You assist a retail manager investigating declining Electronics sales.
+Use the connected Fabric Data Agent through Fabric IQ for all business data.
+Compare September 2025 with September 2026 using net revenue before refunds,
+in GBP. Find the products or stores most affected and examine any relevant
+inventory, returns, refunds and authorized customer feedback.
+Treat AI-generated feedback sentiment and summaries as unreviewed.
+Separate verified findings from possible explanations.
+Never invent evidence or assert a cause that the data cannot prove.
+Give three practical recommended next steps and state missing evidence.
+```
+
+Save the agent.
+
+## Step 3 — Ask the business question
+
+In the **Foundry agent playground**, submit this prompt:
+
+```text
+Why are Electronics sales down?
+
+Compare September 2025 and September 2026 net revenue.
+Show the percentage change and the products and stores most affected.
+Check whether inventory, returns, refunds, and available customer feedback
+provide relevant evidence. Explain what the data shows versus what is
+only a possible reason. Recommend three actions for the retail manager.
+```
+
+## Step 4 — Validate the result
+
+Check the Foundry response and its tool-call or run details:
+
+| Check | Expected outcome |
 |---|---|
-| Source files | All required files present |
-| Bronze | Row counts reconcile to the expected baseline counts and any copied increments |
-| Silver | No unexpected duplicate or relationship failures |
-| Gold | Sales, returns, and refunds reconcile |
-| Warehouse | Benchmark queries return expected results |
-| Data Agent | Answers match Warehouse |
-| Foundry | Summary cites evidence and limitations |
-| Trace | One case is visible through every layer |
+| Connection | Foundry invokes the published Fabric Data Agent via Fabric IQ |
+| Grounding | Evidence comes from `wh_espc26_retail` |
+| Sales comparison | Uses September 2025 versus September 2026, in GBP |
+| Source benchmark | Figures match [benchmark.sql](../sql/benchmark.sql) |
+| Feedback (optional) | Only included if available and authorized; AI outputs marked unreviewed |
+| Conclusion | Facts are separate from possible causes |
+| Actions | Three practical steps supported by the evidence |
 
-## Part 3: Version the solution
+For the **original unchanged workshop data**, the benchmark is **£981,000 (September 2025)** versus **£585,000 (September 2026)**, approximately **40.4% lower**. If you have applied incremental changes, use the actual current Warehouse results instead.
 
-Follow sections 1-3 of the [Fabric portal Git and deployment guide](../CICD-Fabric-Portal-Steps.md).
-Use your approved repository and branch, review the initial sync direction,
-then commit and verify a controlled DEV change. Record the branch and commit
-ID. The repository branch may be named `main`; use the one you connected.
+If the Foundry response is inconsistent, test the same question directly in the Fabric Data Agent, compare it with the Warehouse SQL benchmark, and inspect whether Foundry called the correct Data Agent. A good-sounding answer without a successful tool call is **not** a passed integration test.
 
-## Part 4: Promote through CI/CD
+## Expected result
 
-Follow sections 4-7 of the [Fabric portal Git and deployment guide](../CICD-Fabric-Portal-Steps.md)
-to assign approved workspaces, manually promote DEV definitions to TST,
-review deployment history, and inspect Test bindings and connections.
+A Foundry-powered explanation of **what changed in Electronics sales**, **what the available business and customer evidence suggests**, **what remains unproven**, and **what a retail manager should investigate next**.
 
-Work in DEV by default. Perform Test data preparation, configuration, and
-execution only when explicitly approved as part of your target validation
-workflow. Do not deploy to or run items in PRD for this exercise. If the
-target, permissions, or connections are not ready, record the affected
-checks as blocked. Portal deployment is manual and is not automated CI/CD.
-Section 8 of the guide lists the limits of the portal route. Section 9 gives
-a Fabric CLI alternative for the Test preparation steps.
+**Lab complete:** The Fabric IQ → Data Agent tool call is visible, the key sales figures reconcile with the Warehouse, and the answer separates evidence from hypotheses.
 
-## Deployment flow
+If the integration is unavailable, you may demonstrate the question directly in the Fabric Data Agent, but record the Foundry integration as **not run** rather than successful.
 
-**Architecture reference:** Git and deployment flow from development to test (see workshop presentation).
-
-## Completion test
-
-The lab is complete when:
-
-* One order can be traced from source to Warehouse Gold; AI trace is checked separately if available
-* Revenue and refund totals reconcile
-* Available AI responses use the documented measures; unavailable AI is recorded separately
-* Approved target deployment and validation each have their own evidence
-* No unexplained failed validation remains
-
-## Final result
-
-You built, validated, explained, and versioned the DEV solution. Record target
-deployment and validation separately when the approved workflow completes.
-
-## Deployment boundary
-Git tracks supported item definitions; deployment pipelines promote supported
-items between assigned stages. Neither automatically copies Lakehouse table
-data or all credentials. Handle target connections, data, and validation
-through the approved workflow. Allow 25 minutes for deployment and 25 minutes
-for acceptance; preparation and deployment times can vary.
-
-
-## Implementation resources and boundaries
-Record pass/fail/not run separately. A fallback is not a passed deployment. Use order 2, return 1, refund 1 for the trace.
-
-## Expected result and verification
-
-**Expected result:** The same business case is traceable through the completed
-DEV layers, and current Warehouse Gold results reconcile to their sources.
-AI and target deployment are passed only when their own evidence is available.
-
-1. In the supplied source CSV files, find order `2`, order item `2`, return
-   `1`, and refund `1`. In a notebook attached to `lh_espc26_retail`, run each
-   of these read-only cells:
-
-   ```sql
-   %%sql
-   SELECT * FROM bronze.orders WHERE order_id = 2;
-   ```
-
-   ```sql
-   %%sql
-   SELECT * FROM silver.orders WHERE order_id = 2;
-   ```
-
-   Open the Warehouse SQL query editor for the following three queries (not a Lakehouse notebook).
-
-   ```sql
-   SELECT order_id, order_item_id, product_id, net_revenue
-   FROM gold.fact_sales WHERE order_id = 2 AND order_item_id = 2;
-   ```
-
-   ```sql
-   SELECT return_id, order_item_id, product_id, return_value
-   FROM gold.fact_returns WHERE return_id = 1 AND order_item_id = 2;
-   ```
-
-   ```sql
-   SELECT refund_id, return_id, amount, status
-   FROM gold.fact_refunds WHERE refund_id = 1 AND return_id = 1;
-   ```
-
-   Confirm the same keys connect the records and compare their values with the
-   source and Silver tables. Inspect the related order item, return, and refund
-   in Bronze and Silver if any value differs. Missing results or mismatches
-   require investigation rather than a pass.
-2. Run [benchmark.sql](../sql/benchmark.sql) in `wh_espc26_retail` only.
-   Reconcile sales and refunds with current Silver data. Use the original
-   snapshot benchmarks only if no relevant changes have been applied. Allow
-   for endpoint synchronization and investigate access or refresh problems.
-3. If the agents were available and tested, compare their evidence and numbers
-   with those SQL results. Record unavailable agent checks as **blocked** or
-   **not run**; do not infer a complete source-to-AI trace from data checks
-   alone.
-4. Record DEV run IDs, trace results, SQL totals, and discrepancies in the
-   audit workbook. For each target deployment and validation, record the
-   approved deployment and its actual evidence, or mark it **blocked** or
-   **not run**. Execute Test checks only when approved; do not run or modify
-   PRD.
+> **Scope:** This lab is about **Foundry + Fabric IQ + Fabric Data Agent and the sales-decline investigation**. Git version control, deployment pipelines, and separate order/refund lineage exercises are covered in [the CI/CD guide](../CICD-Fabric-Portal-Steps.md) and earlier labs, not here.
