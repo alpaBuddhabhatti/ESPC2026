@@ -133,3 +133,8 @@ Use the lab instructions and expected results to follow the exercises. For issue
 ---
 
 *ESPC 2026 — Building an AI-Ready Analytics Platform with Microsoft Fabric.*
+
+
+## Workshop questions and answers
+
+[Explore Fabric storage, data engineering and Foundry questions](WORKSHOP_QA.md).
