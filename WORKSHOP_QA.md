@@ -100,3 +100,9 @@ These are conceptual answers and design examples, not evidence that every option
 Microsoft provides a personal-email route for independent learning. If eligible, register for an Azure free account using your personal email, create an organisational user in Microsoft Entra ID, sign in to Fabric with that user and activate the Fabric trial. Phone and payment-card verification may be required. Trial availability and eligibility apply. Do not use a personal tenant to bypass organisational security policies or process restricted company data.
 
 **References:** [Microsoft Learn — Start a Fabric trial with a personal email](https://learn.microsoft.com/en-us/fabric/fundamentals/free-trial-account-personal-email) · [Azure free account](https://azure.microsoft.com/free/).
+
+### Q25. Do Fabric AI Functions incur separate GPT model charges in addition to Fabric capacity?
+
+Built-in model calls consume Fabric capacity under the Copilot and AI meter (AI Functions operation), separately from Spark or other execution compute. No separate Azure OpenAI subscription is required for the built-in endpoint. With a custom model endpoint in pandas or PySpark, the external provider bills model usage and Fabric compute charges still apply. Model token rates vary; monitor AI Functions and Spark separately in Capacity Metrics. Built-in AI Functions require eligible paid capacity and tenant settings.
+
+**Reference:** [Billing for AI Functions](https://learn.microsoft.com/en-us/fabric/data-science/ai-functions/billing) · [AI Functions overview](https://learn.microsoft.com/en-us/fabric/data-science/ai-functions/overview) · [Customize AI Functions with PySpark](https://learn.microsoft.com/en-us/fabric/data-science/ai-functions/pyspark/configuration).
