@@ -1,0 +1,3 @@
+expense_id,store_id,expense_date,expense_type,amount,_source_version
+1001,1,2026-09-01,Rent,1400.00,1
+1007,1,2026-09-03,Maintenance,500.00,1
