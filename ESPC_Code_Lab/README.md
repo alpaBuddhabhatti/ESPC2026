@@ -21,6 +21,10 @@ Download the repository using **Code > Download ZIP** on the [repository home](h
 
 Do not proceed past a failed required checkpoint. Record optional features as blocked or not run. The templates remain unverified in a clean attendee workspace.
 
+## Import rule
+
+Fabric generates resource and connection IDs. Select your own resources in the portal; do not edit GUIDs in JSON. Import notebooks and attach your default Lakehouse before running. Import pipeline ZIPs into blank pipelines and check each activity binding, not just the template parameter.
+
 ## Contents
 
 * `labs`: Attendee lab guides, Lab 0 through Lab 6
@@ -43,12 +47,13 @@ own Lakehouse and configure your own connections.
 1. [Lab 0: Environment setup](labs/Lab-00-Environment-Setup.md)
 2. [Lab 1: Fabric foundation](labs/Lab-01-Fabric-Foundation.md)
 3. [Lab 2: Bronze ingestion](labs/Lab-02-Bronze-Ingestion.md)
-4. [Lab 2.1: Incremental retail (optional, after clean baseline)](labs/Lab-02_1-Incremental-Retail.md)
-5. [Lab 3: Silver transformation](labs/Lab-03-Silver-Transformation.md)
-6. [Lab 3B: AI Functions](labs/Lab-03B-AI-Functions.md)
-7. [Lab 4: Gold analytics](labs/Lab-04-Gold-Analytics.md)
-8. [Lab 5: AI experience](labs/Lab-05-AI-Experience.md)
-9. [Lab 6: End-to-end validation](labs/Lab-06-End-to-End-Validation.md)
+4. [Lab 3: Silver transformation](labs/Lab-03-Silver-Transformation.md)
+5. [Lab 3B: AI Functions (optional)](labs/Lab-03B-AI-Functions.md)
+6. [Lab 4: Gold analytics](labs/Lab-04-Gold-Analytics.md)
+7. [Lab 5: AI experience](labs/Lab-05-AI-Experience.md)
+8. [Lab 6: End-to-end validation](labs/Lab-06-End-to-End-Validation.md)
+
+**Optional extension after the core route:** [Lab 2.1: Incremental retail](labs/Lab-02_1-Incremental-Retail.md).
 
 The architecture diagrams that the labs refer to are in the workshop
 presentation.
