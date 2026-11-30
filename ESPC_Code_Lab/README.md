@@ -47,7 +47,7 @@ own Lakehouse and configure your own connections.
 
 ## Labs
 
-1. [Lab 0: Environment setup](labs/Lab-00-Environment-Setup.md)
+1. [Lab 0: Create DEV, TST and PRD workspaces](labs/Lab-00-Environment-Setup.md) — use DEV for the core labs; leave TST and PRD empty until the deployment exercise (PRD remains reserved).
 2. [Lab 1: Fabric foundation](labs/Lab-01-Fabric-Foundation.md)
 3. [Lab 2: Bronze ingestion](labs/Lab-02-Bronze-Ingestion.md)
 4. [Lab 3: Silver transformation](labs/Lab-03-Silver-Transformation.md)
