@@ -1,162 +1,136 @@
 ---
-title: Lab 5 - Add Data Agent and Foundry
-description: Build a grounded AI experience over trusted Gold analytics data
+title: Lab 5 - Investigate Why Sales Declined with Fabric Data Agent and Foundry
+description: Use trusted Warehouse sales evidence and enriched customer feedback to investigate an Electronics sales decline
 author: Alpa Buddhabhatti
-ms.date: 2026-11-22
+ms.date: 2026-12-01
 ms.topic: tutorial
 keywords:
   - Microsoft Fabric
   - Data Agent
+  - customer feedback
   - Microsoft Foundry
-  - AI
-estimated_reading_time: 12
+estimated_reading_time: 15
 ---
+
+# Lab 5 — Why Are Sales Down? Data Agent + Customer Feedback + Foundry
 
 ## Objective
 
-Use Fabric Data Agent and Microsoft Foundry for multiple questions on governed Gold data. Sales decline is one example; stock replenishment and refunds are independent cases.
+Answer one business question: **Why did Electronics sales decline from September 2025 to September 2026?**
 
-## Input
+Use one Fabric Data Agent, `da_espc26_retail_insights`, to investigate sales, inventory, returns and refunds in the Warehouse. If you completed the optional [Lab 3B feedback enrichment](Lab-03B-AI-Functions.md), use the customer feedback as **additional context** for the same investigation. Then connect the published Data Agent to a Foundry agent.
 
-* Validated Gold tables
-* Warehouse SQL endpoint
-* Optional Fabric Data Agent and Foundry access
-
-## Lab 5A — Part 1: Create the Fabric Data Agent
-
-1. In your DEV workspace, select **New item**, then **Data agent**. Name it
-   `da_espc26_retail_insights`.
-2. Select **Add a data source**, choose `wh_espc26_retail` from your own DEV
-   workspace, and select **Add**. In the schema browser, select the ten
-   operational tables in `gold`. Leave `customer_feedback` unselected.
-3. In **Setup**, open **Agent instructions**. Paste the following instructions, adapted from the 30 November DEV Data Agent definition:
-
-   ```text
-   Use only selected operational Gold tables in wh_espc26_retail. Answer from query results; never invent values, sources, dates or reasons. State the period, metric and limitations. Use GBP. Net revenue is SUM(gold.fact_sales.net_revenue), before refunds. Net sales subtracts completed refunds once. Compare September 2025 and September 2026 explicitly; filter Electronics when requested. Percentage change is (current minus prior) / prior, guarding zero denominators. sales_variance is specific to these periods. Inventory snapshots do not prove causation. Avoid double counting facts. Pending refund exposure is the sum of pending amounts. Separate observations from hypotheses; ask for missing evidence. Warehouse Gold can be stale until refreshed from Silver. Recommendations require human review.
-   ```
-4. Define how the agent calculates:
-   * Net revenue
-   * Sales variance
-   * Return rate
-   * Refund exposure
-   * Inventory risk
-5. Define the current and previous periods for each question. The
-   `sales_variance` table compares September 2025 with September 2026; it is
-   not a generic latest-period comparison.
-6. Save the instructions and test responses against SQL. Warehouse Gold must be refreshed after Silver changes.
-
-`gold.customer_feedback` contains automatically published, unreviewed AI
-outputs. Do not include it in the agent unless the data owner explicitly
-permits that use. If included, instruct the agent to label the sentiment and
-summaries as unreviewed AI interpretations and not as proof of causation.
-
-## Lab 5A — Part 2: Test the Data Agent
-
-Ask:
-
-1. How did Electronics net revenue (before refunds) change from September 2025 to September 2026? What evidence may explain the change?
-2. Which selling products contributed most to the decline?
-3. Which regions and stores require attention?
-4. Are inventory shortages associated with reduced sales?
-5. Which categories have the highest return rate?
-6. Which refunds have exceeded seven days?
-7. What is the total pending refund exposure?
-
-Compare every numerical result, currency, and period with the Warehouse SQL
-result. Treat generated explanations as hypotheses unless the data supports
-them.
-
-## Lab 5B — Part 3: Configure the Foundry agent
-
-1. Publish the tested Fabric Data Agent from its **More items** menu. Keep
-   Microsoft Copilot publishing off unless explicitly required.
-2. Open your approved Foundry project with access to the DEV data. Create a
-   text agent named `retail-insights-agent` and select an existing approved
-   model deployment.
-3. In the agent playground, open **Setup**. Under **Tools**, select **Add**,
-   **Add tools**, then **Fabric IQ (OneLake Catalog)**. Filter by **Data agent**,
-   select your published DEV Data Agent, and select **Add**. Remove the default
-   web search tool if it is not required.
-4. Add instructions that require:
-   * Evidence-based answers
-   * Explicit time periods
-   * Metric definitions
-   * Separation of correlation and causation
-   * Clear assumptions and limitations
-5. Save the agent and test it with the same questions. Verify that the
-   Data Agent tool was called and compare the answers with Warehouse SQL.
-
-Fabric IQ is a preview feature. Check its terms, possible costs, and data
-processing boundaries before use. The signed-in identity needs access to the
-published Data Agent and its underlying data. Attendee access and connection
-identity must be verified separately; a successful instructor test does not
-establish access for others.
-
-## Foundry task
-
-Ask the agent to:
+**Do not create a second feedback agent for this core lab.** Feedback is an optional additional data source for the *same* Data Agent, not a separate refund or sentiment scenario.
 
 ```text
-Analyze why ESPC Retail Group sales declined. Use the governed
-sales, returns, refunds, and inventory data. Identify the strongest
-evidence, separate observations from assumptions, and recommend
-three prioritized actions. Include the metrics and period used.
+Main question: Why are Electronics sales down?
+                        |
+            Fabric Data Agent
+                        |
+        wh_espc26_retail (Gold)
+           |                  |
+    Sales / inventory    Optional customer_feedback
+    returns / refunds    (AI-enriched, pending review)
+           |                  |
+           +--------+---------+
+                    |
+       Data Agent evidence and limitations
+                    |
+        Foundry agent: explanation + actions
 ```
 
-## AI flow
+## Before starting
 
-**Architecture reference:** Fabric Data Agent and Microsoft Foundry evidence flow (see workshop presentation).
+1. Complete [Lab 4](Lab-04-Gold-Analytics.md). Confirm `wh_espc26_retail` contains the operational Gold tables and that [benchmark.sql](../sql/benchmark.sql) runs.
+2. **Optional feedback:** Complete [Lab 3B](Lab-03B-AI-Functions.md), validate eight enriched feedback rows, and follow Lab 4 to publish `gold.customer_feedback` using [warehouse_feedback.sql](../sql/warehouse_feedback.sql). If this step was not completed successfully, skip feedback questions.
+3. You need permission to create a Fabric Data Agent. Foundry access and the Fabric IQ Data Agent connection are optional if unavailable.
 
-## Validation
+## Part A — Create the Fabric Data Agent
 
-| Check | Expected result |
-|---|---|
-| Data scope | Gold data only |
-| Time period | Stated in the answer |
-| Numeric results | Match Warehouse SQL |
-| Explanation | Distinguishes evidence and assumptions |
-| Recommendations | Linked to observed results |
-| Unsupported request | Handled without inventing data |
+1. In your DEV Fabric workspace, select **New item → Data agent**.
+2. Name it `da_espc26_retail_insights`.
+3. Add `wh_espc26_retail` as a data source from **your own workspace**.
+4. From schema `gold`, select the operational tables needed for the investigation:
 
-## Result
+   - `fact_sales`, `sales_variance` and `dim_product` — sales movement by category and product
+   - `dim_store` — stores
+   - `inventory_health` — possible stock constraints
+   - `fact_returns`, `return_performance` and `fact_refunds` — returns and refund context
 
-The solution converts validated analytics into an explainable AI-assisted investigation.
+5. **Optional customer feedback:** If `gold.customer_feedback` exists and your data owner permits unreviewed AI-generated fields to be queried, also select `gold.customer_feedback`. Its `sentiment` and `summary` are AI-generated with `review_status = 'pending'`; they are not approved evidence or proof of the cause. Keep the original `feedback_text` available when interpreting them.
+6. In **Setup → Agent instructions**, paste:
 
-## Fallback
+   ```text
+   You help investigate the question: Why did Electronics sales decline?
 
-If Data Agent or Foundry is unavailable, use the instructor's verified agent demonstration while continuing with the same benchmark questions.
+   Query only the selected tables in wh_espc26_retail.gold.
+   Compare September 2025 and September 2026 explicitly.
+   Sales means SUM(fact_sales.net_revenue), in GBP, before refunds.
+   Calculate percentage change as 100 * (current - prior) / prior;
+   handle a zero prior period safely.
+   Investigate products, stores, inventory, returns and refunds.
+   Do not double count refunds or interpret correlation as causation.
 
+   If customer_feedback is available, consider feedback_text alongside
+   sentiment and summary, and label all AI-generated interpretations
+   with review_status = pending as unreviewed customer context.
+   Do not claim feedback proves the reason for the overall decline.
 
-## Timebox and access
-35 minutes for Data Agent and 40 minutes for Foundry, including practice. Verify the supported connection and identity in advance; if unavailable use instructor evidence. Record the actual SQL benchmark before assessing agent answers.
+   Use returned data, never invented numbers or invented causes.
+   Separate observed facts, possible explanations, missing evidence,
+   and actions requiring human review.
+   ```
 
+7. Save the Data Agent.
 
-## Implementation resources and boundaries
-Use September 2025 versus September 2026 explicitly; benchmark net revenue before refunds. Ask for missing evidence rather than causal certainty. The fixture has three selling products and three stores; product and store effects are confounded by design. Do not infer causation.
+## Part B — Test the sales decline and feedback questions
 
-## Expected result and verification
+Ask these questions **in order**:
 
-**Expected result:** When available and configured, the Data Agent and Foundry
-agent answer using approved Gold evidence, with stated periods and limitations.
-The wording varies; generated explanations are not proof of causation.
+1. **What happened?** “How did Electronics net revenue change between September 2025 and September 2026? Give both totals and the percentage change.”
+2. **Where?** “Which products and stores contributed most to the Electronics decline?”
+3. **What other evidence exists?** “Do inventory levels, returns or refunds suggest issues we should investigate? Separate facts from possible explanations.”
+4. **What are customers saying?** *(Only if feedback is available and authorized)* “Summarize customer feedback associated with the relevant products. Quote or paraphrase the source feedback text, identify themes, and clearly label AI sentiment and summaries as unreviewed.”
+5. **Decision:** “Based on all available evidence, what are three actions a retail manager should investigate next? State what we still cannot prove.”
 
-1. Open `da_espc26_retail_insights` and inspect its selected data sources.
-   Confirm that only authorized Gold objects are included. If unreviewed
-   feedback is explicitly authorized, confirm it is identified as unreviewed
-   AI-generated context, not approved evidence.
-2. Run the September Electronics query in
-   [benchmark.sql](../sql/benchmark.sql) against the current Warehouse data
-   and record the actual totals. Ask the Data Agent for the same periods and
-   net-revenue measure. Compare each number and period with SQL, then check
-   that the answer distinguishes observation from assumption.
-3. If the supported connection is available, ask `retail-insights-agent` the
-   same question and inspect its cited evidence and limitations. Compare its
-   numbers with the same SQL results. Test an unsupported question and confirm
-   that the response does not invent evidence.
-4. Record each service's configuration, answer, comparison, and actual status
-   separately. Mark unavailable access, connection, or execution **blocked**
-   or **not run**; an instructor demonstration does not validate your own
-   agent or connection.
+**Verify the first answer against [benchmark.sql](../sql/benchmark.sql).** For the original fixture, September Electronics net revenue is **£981,000 in 2025** and **£585,000 in 2026**: a decline of approximately **40.4%**. Do not hard-code these values in agent instructions; they may change after incremental loads.
 
+For optional feedback, check the eight source rows and the `pending` review status against [Lab 3B](Lab-03B-AI-Functions.md). If feedback is missing, the agent should say it is unavailable—not invent customer opinions.
 
-Next: [Lab 6 — End-to-end validation](Lab-06-End-to-End-Validation.md). If either AI capability is unavailable, record it as blocked and continue with SQL validation.
+## Part C — Connect the Data Agent to Foundry (optional)
+
+1. Publish the tested Fabric Data Agent.
+2. Open an approved Microsoft Foundry project and create a text agent named `retail-insights-agent` using an available model deployment.
+3. Under **Tools → Add**, select **Fabric IQ (OneLake Catalog)** if available, filter by **Data agent**, and connect the published `da_espc26_retail_insights`.
+4. In Foundry agent instructions, say:
+
+   ```text
+   Your goal is to help a retail manager investigate why Electronics
+   sales declined between September 2025 and September 2026.
+   Use the connected Fabric Data Agent for Warehouse evidence.
+   Include customer feedback only if the Data Agent has approved access.
+   Report verified numbers, customer themes, possible explanations,
+   missing evidence, and three practical next steps.
+   Never claim to know the cause without supporting evidence.
+   ```
+
+5. Ask:
+
+   ```text
+   Why are Electronics sales down? Compare September 2025 and 2026,
+   investigate products, stores, inventory, returns, refunds and
+   any available customer feedback. What is supported by data,
+   what remains uncertain, and what should we do next?
+   ```
+
+6. Confirm the Foundry agent calls the connected Fabric Data Agent and check its numbers against the same Warehouse benchmark.
+
+The Fabric IQ connection may be a preview capability and may not be enabled for every attendee. Check your environment's permissions and availability. If unavailable, finish Part B; do not report Foundry execution as complete.
+
+## Expected result
+
+A business-ready investigation that shows **the revenue decline**, identifies **where the change occurred**, incorporates **customer feedback where available**, and separates **evidence from hypotheses** before proposing actions.
+
+**Finish:** Continue to [Lab 6](Lab-06-End-to-End-Validation.md).
+
+> **Important:** This is the intended workshop flow. The Warehouse SQL and feedback integration have not been end-to-end executed in every attendee environment. Verify the tables, permissions, model response and numerical results in your own workspace.
