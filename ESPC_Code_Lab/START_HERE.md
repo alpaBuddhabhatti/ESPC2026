@@ -23,7 +23,7 @@ Follow [Lab 0](labs/Lab-00-Environment-Setup.md) and [Lab 1](labs/Lab-01-Fabric-
 |---|---|
 | orders, order_items, products, customers, stores, inventory, returns, return_items, refunds, inventory_adjustments, campaigns (each .csv) | ingestion_config.csv |
 
-Do not upload manifest.json, customer_feedback.csv or incremental files at this stage. Verify all 12 files are visible.
+Do not upload `manifest.json` (a reference list of expected row counts), [Lab 3B's feedback CSV](data/lab_03b/customer_feedback.csv), or incremental files at this stage. The Bronze metadata input is **`ingestion_config.csv`**, not a JSON file. Verify all 12 files are visible.
 
 ## 3. Create your connection and initialise metadata
 
@@ -79,7 +79,7 @@ For each imported notebook, attach your own default Lakehouse before running. Ru
 | Lab | File / action |
 |---|---|
 | [3 — Silver](labs/Lab-03-Silver-Transformation.md) | Import and run [Silver notebook](notebooks/nb_espc26_silver_metadata.ipynb); check quality gates. |
-| [3B — Optional AI](labs/Lab-03B-AI-Functions.md) | Upload customer_feedback.csv to Files/source/retail, import and run [AI enrichment notebook](notebooks/nb_espc26_ai_enrichment.ipynb) if available. |
+| [3B — Optional AI](labs/Lab-03B-AI-Functions.md) | Download [customer_feedback.csv](data/lab_03b/customer_feedback.csv) from its separate GitHub folder and upload the CSV to Files/source/retail, import and run [AI enrichment notebook](notebooks/nb_espc26_ai_enrichment.ipynb) if available. |
 | [4 — Gold](labs/Lab-04-Gold-Analytics.md) | Import and run [Gold notebook](notebooks/nb_espc26_silver_to_gold.ipynb). |
 | Lab 4 optional feedback | Import and run [feedback Gold notebook](notebooks/nb_espc26_feedback_to_gold.ipynb) only after current AI enrichment succeeds. |
 | Lab 4 Warehouse | Open your Warehouse > New SQL query; execute [warehouse_materialise.sql](sql/warehouse_materialise.sql) for initial creation only, after Lakehouse SQL endpoint sync. |
@@ -103,7 +103,7 @@ Baseline Electronics net revenue before refunds: September 2025 GBP 981,000; Sep
 | AI unavailable | Record blocked; continue core SQL validation |
 | Pipeline fails | Inspect Output and audit; do not blindly retry |
 
-Record actual results in the workshop audit workbook. Use [README](README.md) for all resources and [expected results](EXPECTED%20RESULTS.md) for validation.
+Record or review actual results at each checkpoint. The [audit workbook](Optional_Resources/WORKSHOP_EXECUTION_AUDIT.xlsx) is optional and not needed to start. Use [README](README.md) for all resources and [expected results](EXPECTED%20RESULTS.md) for validation.
 
 **Validation boundary:** Existing attendee pipeline ZIPs have not been verified by import and end-to-end execution in a clean attendee workspace. The latest DEV definitions and older ZIPs may differ. The incremental configuration SQL has not been executed in Fabric. Do not treat this guide as evidence of a successful live test.
 
