@@ -56,6 +56,16 @@ If the files do not appear immediately, refresh the Lakehouse Explorer and
 check the `retail` folder again. Do not upload the same files a second time
 without first checking whether the upload completed.
 
+## Understanding Fabric storage
+
+After Lab 2 creates Bronze tables, open the Lakehouse, select **Tables > bronze > campaigns > File preview**. The table contains Parquet data files and a `_delta_log` folder. Together these form a Delta table: the transaction log identifies the active files and records table changes. Multiple Parquet files do not necessarily mean duplicate rows; old files may remain after an overwrite. Do not edit or delete these files manually.
+
+Warehouse tables also store data in Delta Parquet format in OneLake, but Fabric manages their physical storage and transactions through the Warehouse SQL engine. Use T-SQL rather than manipulating underlying files.
+
+The Lakehouse SQL analytics endpoint is automatically provisioned and exposes Lakehouse Delta tables for read-only T-SQL data queries. It supports SQL views and other supported SQL metadata objects, but not INSERT, UPDATE or DELETE against Lakehouse Delta tables. Use Spark or supported ingestion tools to change Lakehouse data. The Warehouse supports SQL data modification.
+
+See [Workshop questions and answers](../../WORKSHOP_QA.md) for further discussion.
+
 ## Resource topology
 
 **Architecture reference:** Fabric workspace, Lakehouse, Warehouse, and source files (see workshop presentation).
