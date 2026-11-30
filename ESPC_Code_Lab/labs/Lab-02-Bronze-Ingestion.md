@@ -16,7 +16,7 @@ estimated_reading_time: 20
 
 Build one metadata-driven pipeline that loads the active retail CSV sources into
 Bronze, records success and failure statuses, and stores successful copy counts.
-Test a missing-file failure in the same pipeline.
+Optionally test a missing-file failure after the initial load succeeds.
 
 ## Prerequisites
 
@@ -28,7 +28,7 @@ Test a missing-file failure in the same pipeline.
 
 1. Download the [setup notebook](../notebooks/nb_espc26_retail_bronze_setup.ipynb)
    to your computer. Keep its `.ipynb` extension.
-2. Obtain the workshop administrator's approved `pl_espc26_ingest_retail.zip`.
+2. Download the supplied [pl_espc26_ingest_retail.zip](../pipeline_templates/pl_espc26_ingest_retail.zip).
    A local export is present in the workshop folder, but its clean-workspace
    import has not been validated. Keep the approved file as a `.zip` for
    the Fabric import.
@@ -71,6 +71,15 @@ Test a missing-file failure in the same pipeline.
   reset Bronze: it can overwrite the existing data and schema. The updated
   Lab 3 notebook passed a standalone DEV run against the current history;
   the updated DEV parent pipeline and Silver activity also succeeded.
+
+## Core execution order
+
+1. Import and run the setup notebook (see **Prepare the control and audit tables** below). It creates and populates configuration; no manual INSERT is needed.
+2. Create your authenticated Lakehouse connection.
+3. Import the pipeline ZIP, check activity bindings, validate and run.
+4. Check the eleven Bronze counts. Replay and missing-file tests are optional.
+
+Fabric generates IDs automatically. Select resources in the portal; never manually replace GUIDs.
 
 ## Create your Lakehouse connection
 
@@ -155,9 +164,9 @@ counts and errors; they are not separate ingestion pipelines.
 | `ReportLoadFailure` | Fails the pipeline when the failure flag is set. |
 
 An earlier pipeline export contained the two-audit-table design and the
-filename check below, but used hard-coded workspace, Lakehouse, and connection
-identifiers, including references outside the Lakehouse template parameter.
-The ZIP is not in this folder. Verify the supplied template and rebind all
+filename check below, but retained system-generated workspace, Lakehouse, and connection
+identifiers from the exporting environment, including references outside the Lakehouse template parameter.
+The ZIP is in the sibling `pipeline_templates` folder. Verify the supplied template and rebind all
 references before running; the wrong bindings can target another environment.
 
 ### Import and rebind the pipeline
@@ -287,7 +296,7 @@ rows. Never run this exercise against shared or production data.
    cell, use `%%sql` followed by, for example,
    `SELECT COUNT(*) AS rows_in_bronze FROM bronze.orders;`. Repeat for each
    target table to compare its count with the manifest and audit records.
-6. Run the pipeline again after the successful audit records are visible to
+6. **Optional replay check:** Run the pipeline again after the successful audit records are visible to
    the SQL analytics endpoint. Check that `FilterActive` has no active items
    and no source copies run. A skipped source creates no new audit record;
    use the first run ID when reviewing the successful load.
@@ -326,7 +335,7 @@ implementation does not populate a separate numeric `audit_id`.
 > `_ingestion_timestamp`, and `_pipeline_run_id` in your own targets. The
 > fresh-workspace pipeline import and run remain unverified.
 
-## Sub-lab: Test a missing-source failure
+## Optional extension: Test a missing-source failure
 
 This exercise temporarily changes only the orders configuration, not the
 source file. Use your own workshop workspace and run it only when no other
@@ -469,3 +478,6 @@ the table above apply to the original snapshot, before Lab 02_1.
    run** or **blocked**. Do not mark the pipeline as validated based on a
    prepared fallback alone. After the incremental handoff, do not rerun this
    full-load pipeline against the incremental Bronze tables.
+
+
+Next after successful initial ingestion: [Lab 3 — Silver](Lab-03-Silver-Transformation.md). Lab 2.1 is an optional later extension.
