@@ -36,7 +36,7 @@ Download the complete repository ZIP from [GitHub](https://github.com/alpaBuddha
 1. Open the [data folder](../data/) in the workshop materials. It contains
    the CSV files and `manifest.json`. If you received the workshop as a ZIP,
    extract that package first and then open its `data` folder.
-2. Optionally download [WORKSHOP_EXECUTION_AUDIT.xlsx](../WORKSHOP_EXECUTION_AUDIT.xlsx).
+2. Download [WORKSHOP_EXECUTION_AUDIT.xlsx](../WORKSHOP_EXECUTION_AUDIT.xlsx).
    Open it in Excel or another spreadsheet application. Use the `Lab Steps`
    sheet to record your results.
 3. If either link is unavailable in your copy of the workshop materials,
@@ -155,7 +155,7 @@ The package must include:
 
 ## Result
 
-You are ready to create the ESPC workshop solution.
+You are ready to create the ESPC workshop solution. Next: [Lab 1 — Fabric foundation](Lab-01-Fabric-Foundation.md).
 
 ## Audit checkpoint
 
