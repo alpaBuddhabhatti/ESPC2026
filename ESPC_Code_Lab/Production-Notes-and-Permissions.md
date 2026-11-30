@@ -179,7 +179,7 @@ Use **Link to Microsoft Fabric** in Power Apps. Dataverse creates shortcuts in O
 ### Lab 0 and Lab 1
 
 * Choose a short unique suffix and use it in every name.
-* Keep **Lakehouse schemas** selected when you create `lh_espc26_retail`. The labs write to the `bronze`, `silver`, `gold`, and `quarantine` schemas.
+* Keep **Lakehouse schemas** selected when you create `lh_espc26_retail`. The labs write to the `bronze`, `silver`, and `quarantine` schemas; Gold is in the Warehouse.
 * Upload 12 CSV files to `Files/source/retail`: the eleven operational files and `ingestion_config.csv`. Do not upload `manifest.json`, and keep `customer_feedback.csv` for Lab 3B.
 * Refresh the explorer before you upload a file a second time.
 
