@@ -43,7 +43,7 @@ From the extracted `data` folder, select `orders.csv`, `order_items.csv`, `produ
    and select the eleven operational CSV files and `ingestion_config.csv`
    from the local `data` folder. Do not upload `manifest.json` as a
    source file. Confirm all 12 CSV files appear under `Files/source/retail`.
-   Keep `customer_feedback.csv` on your computer for Lab 3B.
+   The feedback fixture is in the separate [`data/lab_03b` folder](../data/lab_03b/) and should only be downloaded and uploaded for Lab 3B.
 5. In Explorer, select the ellipsis beside **Tables**, select **New schema**,
    and create each of `bronze`, `silver`, `gold`, and `quarantine`.
    These schemas group the workshop tables.
@@ -98,7 +98,7 @@ Before continuing, confirm that:
 * Every active source in `ingestion_config.csv` has a target table and load
   order.
 * The source file count matches the published manifest.
-* You record the validation result in the workshop audit workbook.
+* You verify the outcome before continuing (the optional workbook is not required).
 
 ## Expected result and verification
 
@@ -115,8 +115,7 @@ available for ingestion.
    [Lab 0](Lab-00-Environment-Setup.md). Under **Tables**, confirm the
    `bronze`, `silver`, `gold`, and `quarantine` schemas are present.
 3. Open `ingestion_config.csv` from the workshop package and check that each
-   active source has a target and load order. Record the observed results in
-   the audit workbook. Investigate missing files or configuration before
+   active source has a target and load order. Record or inspect the observed results; the optional workbook is not required. Investigate missing files or configuration before
    continuing to ingestion.
 
 
