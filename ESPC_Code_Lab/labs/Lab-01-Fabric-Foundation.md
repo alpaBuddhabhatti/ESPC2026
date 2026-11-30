@@ -26,6 +26,8 @@ Lab 0. Do not reuse the instructor's Lakehouse, Warehouse, or source files.
 
 ## Required files
 
+Download the repository using **Code > Download ZIP** from [GitHub](https://github.com/alpaBuddhabhatti/ESPC2026), if you have not already done so. Extract it and open `ESPC_Code_Lab/data`. Keep the pipeline template ZIPs intact for Lab 2.
+
 From the extracted `data` folder, select `orders.csv`, `order_items.csv`, `products.csv`, `customers.csv`, `stores.csv`, `inventory.csv`, `returns.csv`, `return_items.csv`, `refunds.csv`, `inventory_adjustments.csv`, `campaigns.csv`, and `ingestion_config.csv`. Do not upload feedback or incremental files yet.
 
 ## Steps
@@ -111,8 +113,7 @@ available for ingestion.
    checkpoint as **blocked** and use the stated Lakehouse endpoint fallback.
 2. Open the Lakehouse, expand **Files** > **source** > **retail**, and compare
    the eleven operational filenames and `ingestion_config.csv` with
-   [the manifest](../data/manifest.json) and the source inventory in
-   [Lab 0](Lab-00-Environment-Setup.md). Under **Tables**, confirm the
+   the **Required files** list above. The [manifest](../data/manifest.json) is only a reference for expected operational row counts. Under **Tables**, confirm the
    `bronze`, `silver`, `gold`, and `quarantine` schemas are present.
 3. Open `ingestion_config.csv` from the workshop package and check that each
    active source has a target and load order. Record or inspect the observed results; the optional workbook is not required. Investigate missing files or configuration before
