@@ -16,77 +16,43 @@ estimated_reading_time: 30
 
 Optional advanced exercise only. Complete the core route through Lab 6 (or record unavailable optional capabilities), and save the clean Lab 4 benchmark first. Do not rerun the full-load pipeline after appending changes. Import the child before binding it in the parent; select your own resources through Fabric, not JSON GUID replacement. Refresh Silver, operational Gold and Warehouse copies before retesting agents. The exported parent is older than the live DEV implementation; do not assume it includes downstream notebook activities.
 
-## Status
+## Required files and configuration
 
-> [!IMPORTANT]
-> The DEV parent has run through Silver, operational Gold, AI enrichment, and
-> feedback Gold. Replay, retry, and late-arrival checks remain unverified.
-> Do not upload BO1 files to the Lab 2 source folder.
+Use the two existing ZIPs in [pipeline_templates](../pipeline_templates/): `pl_espc26_ingest_retail_Lab_2_1.zip` (parent) and `pl_espc26_ingest_retail_Lab_2_1_chid.zip` (child; spelling intentional). The latest DEV Git definitions were reviewed on 30 November; these attendee ZIPs have not been compared or re-exported.
 
-The actual DEV pipeline appended one row for each of orders, order items and
-refunds in separate runs. The resulting Bronze counts were 121, 121 and 3,
-respectively. The user verified success audit and count entries for all three,
-each with one row read and copied, as well as version and lineage values. Refund
-2's appended record is completed at version 2. All three source configurations
-were restored to active. The subsequent all-active parent run
-`fa33ef1a-e48d-4f7b-a682-531440e581a1` succeeded, including three child
-invocations. Its status alone does not establish whether files were skipped or
-copied.
+1. Complete the initial Bronze, Silver and Gold labs and save the benchmark.
+2. In your existing Lakehouse create Files/BO1/orders, Files/BO1/order_items and Files/BO1/refunds. Upload only the three 20261127 CSVs initially.
+3. The DEV parent reads **config.ingestion_sources_incremental**, not config.ingestion_sources. The Bronze setup notebook does not create this table. In an existing notebook attached to your Lakehouse, use Spark SQL to create it from the three existing source configurations, only if it does not already exist:
 
-The DEV parent is `pl_espc26_ingest_retail_Lab_2_1`; its child is
-`pl_espc26_ingest_retail_Lab_2_1_chid`.
+   ```sql
+   %%sql
+   CREATE TABLE IF NOT EXISTS config.ingestion_sources_incremental USING DELTA AS
+   SELECT * FROM config.ingestion_sources
+   WHERE source_name IN ('orders','order_items','refunds');
 
-The parent now includes `TransformBronzeToSilver` in the false branch of
-`FailIfAnySourceFailed`, after source processing. It points to the DEV
-`nb_espc26_silver_metadata` notebook. The updated DEV parent run
-`bdf7b741-d156-4dec-8271-2fb1ec81da83` succeeded, including all three child
-invocations and the Silver activity. The run status does not establish whether
-files were copied or skipped. A subsequent read-only check found 121 Silver
-orders, 121 order items and two refunds, with refund 2 completed at version 2.
-All eleven Silver tables had zero null or duplicate business keys and zero
-quarantine rows. The earlier standalone notebook run also passed its quality
-gates.
+   UPDATE config.ingestion_sources_incremental
+   SET source_path = concat('Files/BO1/', source_name),
+       load_type = 'incremental', is_active = true;
 
-The DEV parent definition also includes three success-dependent activities
-after Silver: `BuildOperationalGold`, `EnrichCustomerFeedback`, and
-`PublishFeedbackGold`. They use `nb_espc26_silver_to_gold`,
-`nb_espc26_ai_enrichment`, and `nb_espc26_feedback_to_gold`, respectively.
-Fabric validation found no pipeline configuration errors. DEV run
-`a5e5aa31-cf2e-4f59-beb0-8519ffe613b2` succeeded with all four notebook
-activities. The run status alone does not establish whether source files were
-copied or skipped. These additions are not included in the existing local
-pipeline export and must be configured and validated in an attendee workspace.
+   SELECT config_id, source_name, source_path, load_type, is_active
+   FROM config.ingestion_sources_incremental;
+   ```
 
-Run only one pipeline or enrichment instance at a time. Operational Gold
-finishes before the AI step; if AI fails, the feedback publication is skipped
-and an existing feedback Gold table can be stale. Review each activity result
-and do not treat AI-generated fields marked `pending` as reviewed. AI calls
-consume capacity. Warehouse copies are not refreshed by these activities.
+   Use only a fresh attendee incremental configuration; if the table already exists inspect it before changing it. Expect exactly three active incremental rows, with the original Bronze target schemas and tables. This proposed setup SQL has not been executed in Fabric. Allow SQL endpoint synchronization before running the parent. Do not modify the original full-load configuration.
+4. Import the child into a blank pipeline first, then the parent. Select your own Lakehouse and connection. In the child inspect ReadConfig, Get Metadata, CopyCsvToBronze and all four audit Copy activities (both Source and Destination). In the parent inspect ReadConfig and Get Metadata. Select the imported child in Invoke pipeline1. Preserve fileList and sourceConfig parameter expressions and wait-on-completion.
+5. Check the parent success branch of FailIfAnySourceFailed. The latest DEV definition contains these notebook activities in order:
 
-## Configure the Gold and AI handoff
+   | Activity | Notebook |
+   |---|---|
+   | TransformBronzeToSilver | nb_espc26_silver_metadata |
+   | BuildOperationalGold | nb_espc26_silver_to_gold |
+   | EnrichCustomerFeedback | nb_espc26_ai_enrichment |
+   | PublishFeedbackGold | nb_espc26_feedback_to_gold |
 
-1. Import the three notebooks named above from the `notebooks` folder and
-   attach each to your workshop Lakehouse. Upload
-   `data/customer_feedback.csv` to `Files/source/retail/`.
-2. Open the incremental parent pipeline. In `FailIfAnySourceFailed`, edit
-   the **False** activities, which contain `TransformBronzeToSilver`.
-3. Add three Notebook activities in sequence. Set their notebook references
-   to the matching notebooks in your workspace:
+   If missing from the older ZIP, add the first two activities with success dependencies, or run the notebooks manually after successful ingestion. Add the last two only if AI access and feedback input are available. If already present, rebind to your imported notebooks; do not duplicate them. Attach each notebook to your Lakehouse.
+6. Validate and save both pipelines. Check that the parent discovers CSV files from the configured BO1 folders and passes fileList and sourceConfig to the child. The child checks the filename ledger and appends eligible files. Do not run if the imported template differs and cannot be reconciled.
 
-   | Activity | Notebook | Run after |
-   |---|---|---|
-   | `BuildOperationalGold` | `nb_espc26_silver_to_gold` | `TransformBronzeToSilver` succeeds |
-   | `EnrichCustomerFeedback` | `nb_espc26_ai_enrichment` | `BuildOperationalGold` succeeds |
-   | `PublishFeedbackGold` | `nb_espc26_feedback_to_gold` | `EnrichCustomerFeedback` succeeds |
-
-4. Validate and save the pipeline. Run it only after confirming the incremental
-   source configuration and file ledger. In **Output**, inspect each activity:
-   a successful operational Gold step does not establish that AI or feedback
-   Gold succeeded. Compare the feedback tables using Lab 4's verification.
-
-Failure, retry, replay and late-arrival behavior remain unverified. Promote
-changes to TST and PRD through CI/CD, not by running this DEV exercise directly
-there.
+Warehouse copies are not refreshed by these activities. Refresh and reconcile them separately before testing agents. AI failure does not invalidate already successful operational Gold, but the overall pipeline can fail and feedback can be stale.
 
 ## Objective
 
@@ -149,20 +115,17 @@ Use these steps for a controlled end-to-end exercise in your workshop workspace:
 2. Deploy and validate the separate incremental pipeline. Configure its input
    folders for BO1 separately from the original Lab 2 files.
 3. Deliver the order, order-item and completed-refund examples with
-   `20261127` in their filenames to their respective BO1 folders. Configure
-   the exact filenames and paths for the source entries. Run the parent
+   `20261127` in their filenames to their respective BO1 folders. Confirm the three folder paths in the incremental configuration. Run the parent
    pipeline once; its Silver and Gold activities follow successful source
    processing. If the AI activities are configured, they follow operational
    Gold and publish feedback only after enrichment succeeds.
 4. Confirm that the original orders remain, order `1001` and its item each
    appear once, and refund `2` is completed.
-5. Run the new pipeline again without adding files. Confirm that no duplicate
+5. Optional replay test: Run the new pipeline again without adding files. Confirm that no duplicate
    business records or Bronze versions are added.
 6. For a separate late-arrival test, deliver the older refund file with
-   `20261126` in its filename to `Files/BO1/refunds`. Configure its exact
-   filename and path before running; the pipeline does not discover new
-   filenames automatically. Verify that refund `2` remains completed.
-7. Test a failed run and retry in an isolated workshop workspace. Confirm that
+   `20261126` in its filename to `Files/BO1/refunds`. Keep the configured refunds folder unchanged; the latest DEV parent discovers CSV filenames in that folder. Verify that refund `2` remains completed.
+7. Optional isolated failure test: Test a failed run and retry in an isolated workshop workspace. Confirm that
    an interrupted write cannot produce duplicate records when retried.
 
 Replay, late-arrival and interrupted-write checks remain unverified. If a
@@ -178,9 +141,9 @@ retry: a copy may have succeeded before its audit write failed.
 
 * The original `bronze.orders` rows remain available after the increment.
 * The new order and its item each have one current Silver row.
-* Both refund changes remain traceable in Bronze; Silver retains the newer
+* If the optional late-arrival test is performed, both refund changes remain traceable in Bronze; Silver retains the newer
   completed version after the older file arrives.
-* Replaying a file or retrying after an interrupted write does not create
+* If tested, replaying a file or retrying after an interrupted write should not create
   duplicate versions. File audit status alone is not sufficient for this check.
 * Duplicate keys with conflicting content at the same version are reported,
   not selected arbitrarily.
