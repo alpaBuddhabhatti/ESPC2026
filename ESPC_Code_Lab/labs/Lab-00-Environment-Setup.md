@@ -27,12 +27,16 @@ are managed through the approved CI/CD process, not through direct lab work.
 * [Workshop data folder](../data/) and
   [audit workbook](../WORKSHOP_EXECUTION_AUDIT.xlsx)
 
+## Start here
+
+Download the complete repository ZIP from [GitHub](https://github.com/alpaBuddhabhatti/ESPC2026), extract it once, and open `ESPC_Code_Lab`. Keep pipeline template ZIPs intact. Only DEV is needed now; TEST is a later exercise and PROD is not used.
+
 ## Get the workshop files
 
 1. Open the [data folder](../data/) in the workshop materials. It contains
    the CSV files and `manifest.json`. If you received the workshop as a ZIP,
    extract that package first and then open its `data` folder.
-2. Download [WORKSHOP_EXECUTION_AUDIT.xlsx](../WORKSHOP_EXECUTION_AUDIT.xlsx).
+2. Optionally download [WORKSHOP_EXECUTION_AUDIT.xlsx](../WORKSHOP_EXECUTION_AUDIT.xlsx).
    Open it in Excel or another spreadsheet application. Use the `Lab Steps`
    sheet to record your results.
 3. If either link is unavailable in your copy of the workshop materials,
