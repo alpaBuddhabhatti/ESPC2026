@@ -27,14 +27,14 @@ Use the two existing ZIPs in [pipeline_templates](../pipeline_templates/): `pl_e
    ```sql
    %%sql
    CREATE TABLE IF NOT EXISTS config.ingestion_sources_incremental USING DELTA AS
-   SELECT * FROM config.ingestion_sources
+   SELECT *, concat(source_name, '_') AS file_prefix FROM config.ingestion_sources
    WHERE source_name IN ('orders','order_items','refunds');
 
    UPDATE config.ingestion_sources_incremental
    SET source_path = concat('Files/BO1/', source_name),
        load_type = 'incremental', is_active = true;
 
-   SELECT config_id, source_name, source_path, load_type, is_active
+   SELECT config_id, source_name, source_path, load_type, file_prefix, is_active
    FROM config.ingestion_sources_incremental;
    ```
 
