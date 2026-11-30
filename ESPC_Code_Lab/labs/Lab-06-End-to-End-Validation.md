@@ -20,10 +20,7 @@ Prove that the complete solution is traceable, reconciled, AI-grounded, and depl
 
 * Completed core data Labs 1–4; Lab 5 results if available
 
-The benchmark checks below use the original snapshot path. The workshop DEV
-parent pipeline reported success through Silver, Gold, AI enrichment, and
-feedback Gold. This does not establish that your results reconcile: validate
-your own data and use snapshot benchmarks only when their inputs match.
+Use the original snapshot benchmarks only when inputs match. Gold is in the Warehouse.
 
 ## Part 1: Trace one business case
 
@@ -50,7 +47,7 @@ Trace the supplied order 2, order item 2, return 1 and refund 1 through the sour
 | Check | Pass condition |
 |---|---|
 | Source files | All required files present |
-| Bronze | Row counts reconcile to the original manifest and any copied increments |
+| Bronze | Row counts reconcile to the expected baseline counts and any copied increments |
 | Silver | No unexpected duplicate or relationship failures |
 | Gold | Sales, returns, and refunds reconcile |
 | Warehouse | Benchmark queries return expected results |
@@ -87,7 +84,7 @@ a Fabric CLI alternative for the Test preparation steps.
 
 The lab is complete when:
 
-* One order can be traced from source to Gold and Warehouse; AI trace is checked separately if available
+* One order can be traced from source to Warehouse Gold; AI trace is checked separately if available
 * Revenue and refund totals reconcile
 * Available AI responses use the documented measures; unavailable AI is recorded separately
 * Approved target deployment and validation each have their own evidence
@@ -112,7 +109,7 @@ Record pass/fail/not run separately. A fallback is not a passed deployment. Use 
 ## Expected result and verification
 
 **Expected result:** The same business case is traceable through the completed
-DEV layers, and current Gold and Warehouse results reconcile to their sources.
+DEV layers, and current Warehouse Gold results reconcile to their sources.
 AI and target deployment are passed only when their own evidence is available.
 
 1. In the supplied source CSV files, find order `2`, order item `2`, return
@@ -129,20 +126,19 @@ AI and target deployment are passed only when their own evidence is available.
    SELECT * FROM silver.orders WHERE order_id = 2;
    ```
 
+   Open the Warehouse SQL query editor for the following three queries (not a Lakehouse notebook).
+
    ```sql
-   %%sql
    SELECT order_id, order_item_id, product_id, net_revenue
    FROM gold.fact_sales WHERE order_id = 2 AND order_item_id = 2;
    ```
 
    ```sql
-   %%sql
    SELECT return_id, order_item_id, product_id, return_value
    FROM gold.fact_returns WHERE return_id = 1 AND order_item_id = 2;
    ```
 
    ```sql
-   %%sql
    SELECT refund_id, return_id, amount, status
    FROM gold.fact_refunds WHERE refund_id = 1 AND return_id = 1;
    ```
@@ -151,8 +147,7 @@ AI and target deployment are passed only when their own evidence is available.
    source and Silver tables. Inspect the related order item, return, and refund
    in Bronze and Silver if any value differs. Missing results or mismatches
    require investigation rather than a pass.
-2. Run [benchmark.sql](../sql/benchmark.sql) in the Lakehouse SQL analytics
-   endpoint and, if materialized and refreshed, in `wh_espc26_retail`.
+2. Run [benchmark.sql](../sql/benchmark.sql) in `wh_espc26_retail` only.
    Reconcile sales and refunds with current Silver data. Use the original
    snapshot benchmarks only if no relevant changes have been applied. Allow
    for endpoint synchronization and investigate access or refresh problems.
