@@ -1,0 +1,746 @@
+{
+    "name": "pl_espc26_ingest_retail",
+    "objectId": "8caf4486-a0c0-439a-8a4c-9c2d4296ca25",
+    "properties": {
+        "activities": [
+            {
+                "name": "ReadConfig",
+                "type": "Lookup",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "source": {
+                        "type": "LakehouseTableSource",
+                        "sqlReaderQuery": "SELECT c.* FROM config.ingestion_sources AS c WHERE NOT EXISTS (SELECT 1 FROM audit.ingestion_runs AS r WHERE r.config_id = c.config_id AND r.source_file = c.source_file AND r.target_schema = c.target_schema AND r.target_table = c.target_table AND r.status = 'Succeeded')",
+                        "partitionOption": "None"
+                    },
+                    "firstRowOnly": false,
+                    "datasetSettings": {
+                        "annotations": [],
+                        "connectionSettings": {
+                            "name": "2f58942a_4728_42b4_90c3_3f0386601590",
+                            "properties": {
+                                "annotations": [],
+                                "type": "Lakehouse",
+                                "typeProperties": {
+                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                    "artifactId": "@string('cb3df15c-3776-44cc-8bbe-bed454fbd328')",
+                                    "rootFolder": "Tables"
+                                },
+                                "externalReferences": {
+                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                }
+                            }
+                        },
+                        "type": "LakehouseTable",
+                        "schema": [],
+                        "typeProperties": {
+                            "schema": "config",
+                            "table": "ingestion_sources"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "FilterActive",
+                "type": "Filter",
+                "dependsOn": [
+                    {
+                        "activity": "ReadConfig",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('ReadConfig').output.value",
+                        "type": "Expression"
+                    },
+                    "condition": {
+                        "value": "@equals(toLower(string(item().is_active)),'true')",
+                        "type": "Expression"
+                    }
+                }
+            },
+            {
+                "name": "ForEachSource",
+                "type": "ForEach",
+                "dependsOn": [
+                    {
+                        "activity": "FilterActive",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "items": {
+                        "value": "@activity('FilterActive').output.value",
+                        "type": "Expression"
+                    },
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "CaptureCopyStart",
+                            "type": "SetVariable",
+                            "dependsOn": [],
+                            "policy": {
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "variableName": "copyStartUtc",
+                                "value": {
+                                    "value": "@utcNow()",
+                                    "type": "Expression"
+                                }
+                            }
+                        },
+                        {
+                            "name": "CopyCsvToBronze",
+                            "type": "Copy",
+                            "dependsOn": [
+                                {
+                                    "activity": "CaptureCopyStart",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "DelimitedTextSource",
+                                    "additionalColumns": [
+                                        {
+                                            "name": "_source_file",
+                                            "value": "$$FILEPATH"
+                                        },
+                                        {
+                                            "name": "_ingestion_timestamp",
+                                            "value": {
+                                                "value": "@utcNow()",
+                                                "type": "Expression"
+                                            }
+                                        },
+                                        {
+                                            "name": "_pipeline_run_id",
+                                            "value": {
+                                                "value": "@pipeline().RunId",
+                                                "type": "Expression"
+                                            }
+                                        }
+                                    ],
+                                    "storeSettings": {
+                                        "type": "AzureBlobStorageReadSettings",
+                                        "recursive": true,
+                                        "enablePartitionDiscovery": false
+                                    },
+                                    "formatSettings": {
+                                        "type": "DelimitedTextReadSettings"
+                                    },
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "ea635be2_2fd0_4183_8d6a_9bb4405379a4",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "@string('cb3df15c-3776-44cc-8bbe-bed454fbd328')",
+                                                    "rootFolder": "Files"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "DelimitedText",
+                                        "typeProperties": {
+                                            "location": {
+                                                "type": "LakehouseLocation",
+                                                "fileName": {
+                                                    "value": "@item().source_file",
+                                                    "type": "Expression"
+                                                },
+                                                "folderPath": {
+                                                    "value": "@replace(item().source_path,'Files/','')",
+                                                    "type": "Expression"
+                                                }
+                                            },
+                                            "columnDelimiter": ",",
+                                            "escapeChar": "\\",
+                                            "firstRowAsHeader": true,
+                                            "quoteChar": "\""
+                                        },
+                                        "schema": []
+                                    }
+                                },
+                                "sink": {
+                                    "type": "LakehouseTableSink",
+                                    "tableActionOption": {
+                                        "value": "@if(equals(toLower(trim(item().load_type)), 'full'), 'OverwriteSchema', if(equals(toLower(trim(item().load_type)), 'incremental'), 'Append', 'INVALID_LOAD_TYPE'))",
+                                        "type": "Expression"
+                                    },
+                                    "partitionOption": "None",
+                                    "applyVOrder": false,
+                                    "enableTimestampNtz": false,
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_espc26_retail",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "cb3df15c-3776-44cc-8bbe-bed454fbd328",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": [],
+                                        "typeProperties": {
+                                            "schema": {
+                                                "value": "@item().target_schema",
+                                                "type": "Expression"
+                                            },
+                                            "table": {
+                                                "value": "@item().target_table",
+                                                "type": "Expression"
+                                            }
+                                        }
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "WriteSuccessCounts",
+                            "type": "Copy",
+                            "dependsOn": [
+                                {
+                                    "activity": "CopyCsvToBronze",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "LakehouseTableSource",
+                                    "sqlReaderQuery": {
+                                        "value": "@concat('SELECT CAST(''',replace(string(pipeline().RunId),'''',''''''),''' AS VARCHAR(4000)) AS pipeline_run_id, CAST(',string(item().config_id),' AS BIGINT) AS config_id, CAST(''',replace(string(item().source_name),'''',''''''),''' AS VARCHAR(4000)) AS source_name, CAST(''',replace(string(item().source_file),'''',''''''),''' AS VARCHAR(4000)) AS source_file, CAST(''',replace(string(item().target_schema),'''',''''''),''' AS VARCHAR(4000)) AS target_schema, CAST(''',replace(string(item().target_table),'''',''''''),''' AS VARCHAR(4000)) AS target_table, CAST(',string(activity('CopyCsvToBronze').output.rowsRead),' AS BIGINT) AS rows_read, CAST(',string(activity('CopyCsvToBronze').output.rowsCopied),' AS BIGINT) AS rows_copied, CAST(''',replace(string(utcNow()),'''',''''''),''' AS DATETIME2) AS recorded_at_utc')",
+                                        "type": "Expression"
+                                    },
+                                    "partitionOption": "None",
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_espc26_retail",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "cb3df15c-3776-44cc-8bbe-bed454fbd328",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": []
+                                    }
+                                },
+                                "sink": {
+                                    "type": "LakehouseTableSink",
+                                    "tableActionOption": "Append",
+                                    "partitionOption": "None",
+                                    "applyVOrder": false,
+                                    "enableTimestampNtz": false,
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_espc26_retail",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "cb3df15c-3776-44cc-8bbe-bed454fbd328",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": [],
+                                        "typeProperties": {
+                                            "schema": "audit",
+                                            "table": "ingestion_counts"
+                                        }
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "WriteSuccessAudit",
+                            "type": "Copy",
+                            "dependsOn": [
+                                {
+                                    "activity": "WriteSuccessCounts",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "LakehouseTableSource",
+                                    "sqlReaderQuery": {
+                                        "value": "@concat('SELECT CAST(NULL AS BIGINT) AS audit_id, ','CAST(''',replace(string(pipeline().RunId),'''',''''''),''' AS VARCHAR(4000)) AS pipeline_run_id, ','CAST(''',replace(string(pipeline().Pipeline),'''',''''''),''' AS VARCHAR(4000)) AS pipeline_name, ','CAST(',string(item().config_id),' AS BIGINT) AS config_id, ','CAST(''',replace(string(item().source_name),'''',''''''),''' AS VARCHAR(4000)) AS source_name, ','CAST(''',replace(string(item().source_type),'''',''''''),''' AS VARCHAR(4000)) AS source_type, ','CAST(''',replace(string(item().source_file),'''',''''''),''' AS VARCHAR(4000)) AS source_file, ','CAST(''',replace(string(item().target_schema),'''',''''''),''' AS VARCHAR(4000)) AS target_schema, ','CAST(''',replace(string(item().target_table),'''',''''''),''' AS VARCHAR(4000)) AS target_table, ','CAST(''',replace(string(variables('copyStartUtc')),'''',''''''),''' AS DATETIME2) AS start_time_utc, ','CAST(''',replace(string(utcNow()),'''',''''''),''' AS DATETIME2) AS end_time_utc, ','CAST(','NULL',' AS BIGINT) AS rows_copied, ','CAST(',if(equals(item().expected_row_count,null),'NULL',string(item().expected_row_count)),' AS BIGINT) AS expected_row_count, ','CAST(''Succeeded'' AS VARCHAR(20)) AS status, CAST(NULL AS VARCHAR(100)) AS error_code, CAST(NULL AS VARCHAR(4000)) AS error_message, ','CAST(''',replace(string(utcNow()),'''',''''''),''' AS DATETIME2) AS created_at_utc, ','CAST(','NULL',' AS BIGINT) AS rows_read')",
+                                        "type": "Expression"
+                                    },
+                                    "partitionOption": "None",
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_espc26_retail",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "cb3df15c-3776-44cc-8bbe-bed454fbd328",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": []
+                                    }
+                                },
+                                "sink": {
+                                    "type": "LakehouseTableSink",
+                                    "tableActionOption": "Append",
+                                    "partitionOption": "None",
+                                    "applyVOrder": false,
+                                    "enableTimestampNtz": false,
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_espc26_retail",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "cb3df15c-3776-44cc-8bbe-bed454fbd328",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": [],
+                                        "typeProperties": {
+                                            "schema": "audit",
+                                            "table": "ingestion_runs"
+                                        }
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "MarkCopyFailure",
+                            "type": "SetVariable",
+                            "dependsOn": [
+                                {
+                                    "activity": "CopyCsvToBronze",
+                                    "dependencyConditions": [
+                                        "Failed"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "variableName": "hasLoadFailure",
+                                "value": "true"
+                            }
+                        },
+                        {
+                            "name": "WriteCopyFailureLog",
+                            "type": "Copy",
+                            "dependsOn": [
+                                {
+                                    "activity": "MarkCopyFailure",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "LakehouseTableSource",
+                                    "sqlReaderQuery": {
+                                        "value": "@concat('SELECT CAST(NULL AS BIGINT) AS audit_id, ','CAST(''',replace(string(pipeline().RunId),'''',''''''),''' AS VARCHAR(4000)) AS pipeline_run_id, ','CAST(''',replace(string(pipeline().Pipeline),'''',''''''),''' AS VARCHAR(4000)) AS pipeline_name, ','CAST(',string(item().config_id),' AS BIGINT) AS config_id, ','CAST(''',replace(string(item().source_name),'''',''''''),''' AS VARCHAR(4000)) AS source_name, ','CAST(''',replace(string(item().source_type),'''',''''''),''' AS VARCHAR(4000)) AS source_type, ','CAST(''',replace(string(item().source_file),'''',''''''),''' AS VARCHAR(4000)) AS source_file, ','CAST(''',replace(string(item().target_schema),'''',''''''),''' AS VARCHAR(4000)) AS target_schema, ','CAST(''',replace(string(item().target_table),'''',''''''),''' AS VARCHAR(4000)) AS target_table, ','CAST(''',replace(string(variables('copyStartUtc')),'''',''''''),''' AS DATETIME2) AS start_time_utc, ','CAST(''',replace(string(utcNow()),'''',''''''),''' AS DATETIME2) AS end_time_utc, ','CAST(','NULL',' AS BIGINT) AS rows_copied, ','CAST(',if(equals(item().expected_row_count,null),'NULL',string(item().expected_row_count)),' AS BIGINT) AS expected_row_count, ','CAST(''Failed'' AS VARCHAR(20)) AS status, CAST(''COPY_FAILED'' AS VARCHAR(100)) AS error_code, CAST(''See Fabric activity run details'' AS VARCHAR(4000)) AS error_message, ','CAST(''',replace(string(utcNow()),'''',''''''),''' AS DATETIME2) AS created_at_utc, ','CAST(','NULL',' AS BIGINT) AS rows_read')",
+                                        "type": "Expression"
+                                    },
+                                    "partitionOption": "None",
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_espc26_retail",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "cb3df15c-3776-44cc-8bbe-bed454fbd328",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": []
+                                    }
+                                },
+                                "sink": {
+                                    "type": "LakehouseTableSink",
+                                    "tableActionOption": "Append",
+                                    "partitionOption": "None",
+                                    "applyVOrder": false,
+                                    "enableTimestampNtz": false,
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_espc26_retail",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "cb3df15c-3776-44cc-8bbe-bed454fbd328",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": [],
+                                        "typeProperties": {
+                                            "schema": "audit",
+                                            "table": "ingestion_runs"
+                                        }
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "MarkCopyLogFailure",
+                            "type": "SetVariable",
+                            "dependsOn": [
+                                {
+                                    "activity": "WriteCopyFailureLog",
+                                    "dependencyConditions": [
+                                        "Failed"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "variableName": "hasLoadFailure",
+                                "value": "true"
+                            }
+                        },
+                        {
+                            "name": "MarkCountFailure",
+                            "type": "SetVariable",
+                            "dependsOn": [
+                                {
+                                    "activity": "WriteSuccessCounts",
+                                    "dependencyConditions": [
+                                        "Failed"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "variableName": "hasLoadFailure",
+                                "value": "true"
+                            }
+                        },
+                        {
+                            "name": "WriteCountFailureLog",
+                            "type": "Copy",
+                            "dependsOn": [
+                                {
+                                    "activity": "MarkCountFailure",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "source": {
+                                    "type": "LakehouseTableSource",
+                                    "sqlReaderQuery": {
+                                        "value": "@concat('SELECT CAST(NULL AS BIGINT) AS audit_id, ','CAST(''',replace(string(pipeline().RunId),'''',''''''),''' AS VARCHAR(4000)) AS pipeline_run_id, ','CAST(''',replace(string(pipeline().Pipeline),'''',''''''),''' AS VARCHAR(4000)) AS pipeline_name, ','CAST(',string(item().config_id),' AS BIGINT) AS config_id, ','CAST(''',replace(string(item().source_name),'''',''''''),''' AS VARCHAR(4000)) AS source_name, ','CAST(''',replace(string(item().source_type),'''',''''''),''' AS VARCHAR(4000)) AS source_type, ','CAST(''',replace(string(item().source_file),'''',''''''),''' AS VARCHAR(4000)) AS source_file, ','CAST(''',replace(string(item().target_schema),'''',''''''),''' AS VARCHAR(4000)) AS target_schema, ','CAST(''',replace(string(item().target_table),'''',''''''),''' AS VARCHAR(4000)) AS target_table, ','CAST(''',replace(string(variables('copyStartUtc')),'''',''''''),''' AS DATETIME2) AS start_time_utc, ','CAST(''',replace(string(utcNow()),'''',''''''),''' AS DATETIME2) AS end_time_utc, ','CAST(','NULL',' AS BIGINT) AS rows_copied, ','CAST(',if(equals(item().expected_row_count,null),'NULL',string(item().expected_row_count)),' AS BIGINT) AS expected_row_count, ','CAST(''Failed'' AS VARCHAR(20)) AS status, CAST(''COUNT_AUDIT_FAILED'' AS VARCHAR(100)) AS error_code, CAST(''See Fabric activity run details'' AS VARCHAR(4000)) AS error_message, ','CAST(''',replace(string(utcNow()),'''',''''''),''' AS DATETIME2) AS created_at_utc, ','CAST(','NULL',' AS BIGINT) AS rows_read')",
+                                        "type": "Expression"
+                                    },
+                                    "partitionOption": "None",
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_espc26_retail",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "cb3df15c-3776-44cc-8bbe-bed454fbd328",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": []
+                                    }
+                                },
+                                "sink": {
+                                    "type": "LakehouseTableSink",
+                                    "tableActionOption": "Append",
+                                    "partitionOption": "None",
+                                    "applyVOrder": false,
+                                    "enableTimestampNtz": false,
+                                    "datasetSettings": {
+                                        "annotations": [],
+                                        "connectionSettings": {
+                                            "name": "lh_espc26_retail",
+                                            "properties": {
+                                                "annotations": [],
+                                                "type": "Lakehouse",
+                                                "typeProperties": {
+                                                    "workspaceId": "7b09d7dc-360b-4334-8b26-c08e5a3f8103",
+                                                    "artifactId": "cb3df15c-3776-44cc-8bbe-bed454fbd328",
+                                                    "rootFolder": "Tables"
+                                                },
+                                                "externalReferences": {
+                                                    "connection": "700b557b-c0a5-4bc6-af1f-5ddaff55cf11"
+                                                }
+                                            }
+                                        },
+                                        "type": "LakehouseTable",
+                                        "schema": [],
+                                        "typeProperties": {
+                                            "schema": "audit",
+                                            "table": "ingestion_runs"
+                                        }
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "MarkCountLogFailure",
+                            "type": "SetVariable",
+                            "dependsOn": [
+                                {
+                                    "activity": "WriteCountFailureLog",
+                                    "dependencyConditions": [
+                                        "Failed"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "variableName": "hasLoadFailure",
+                                "value": "true"
+                            }
+                        },
+                        {
+                            "name": "MarkSuccessLogFailure",
+                            "type": "SetVariable",
+                            "dependsOn": [
+                                {
+                                    "activity": "WriteSuccessAudit",
+                                    "dependencyConditions": [
+                                        "Failed"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "variableName": "hasLoadFailure",
+                                "value": "true"
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "FailIfAnySourceFailed",
+                "type": "IfCondition",
+                "dependsOn": [
+                    {
+                        "activity": "ForEachSource",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "typeProperties": {
+                    "expression": {
+                        "value": "@equals(variables('hasLoadFailure'),'true')",
+                        "type": "Expression"
+                    },
+                    "ifFalseActivities": [],
+                    "ifTrueActivities": [
+                        {
+                            "name": "ReportLoadFailure",
+                            "type": "Fail",
+                            "dependsOn": [],
+                            "typeProperties": {
+                                "message": "One or more sources or audit writes failed. Check audit.ingestion_runs and pipeline activity details.",
+                                "errorCode": "INGESTION_FAILED"
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "variables": {
+            "copyStartUtc": {
+                "type": "String"
+            },
+            "hasLoadFailure": {
+                "type": "String",
+                "defaultValue": "false"
+            }
+        },
+        "lastModifiedByObjectId": "765ce5e7-5b6f-41b3-b8d9-59cb96c381c4",
+        "lastPublishTime": "2026-11-27T20:12:51Z"
+    }
+}
