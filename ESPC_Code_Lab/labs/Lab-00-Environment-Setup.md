@@ -24,8 +24,7 @@ are managed through the approved CI/CD process, not through direct lab work.
 
 * Your own Fabric-enabled account and access to a suitable Fabric capacity
 * Browser
-* [Workshop data folder](../data/) and
-  [audit workbook](../WORKSHOP_EXECUTION_AUDIT.xlsx)
+* [Workshop data folder](../data/) (the [optional audit workbook](../Optional_Resources/WORKSHOP_EXECUTION_AUDIT.xlsx) is not required)
 
 ## Start here
 
@@ -33,14 +32,9 @@ Download the complete repository ZIP from [GitHub](https://github.com/alpaBuddha
 
 ## Get the workshop files
 
-1. Open the [data folder](../data/) in the workshop materials. It contains
-   the CSV files and `manifest.json`. If you received the workshop as a ZIP,
-   extract that package first and then open its `data` folder.
-2. Download [WORKSHOP_EXECUTION_AUDIT.xlsx](../WORKSHOP_EXECUTION_AUDIT.xlsx).
-   Open it in Excel or another spreadsheet application. Use the `Lab Steps`
-   sheet to record your results.
-3. If either link is unavailable in your copy of the workshop materials,
-   ask for the workshop package before continuing.
+1. Open the [data folder](../data/) in the workshop materials. The **11 operational CSV files** and **`ingestion_config.csv`** are the initial Lab 1 inputs. `manifest.json` contains expected row counts and is for reference only: **do not upload it to the Lakehouse**. Lab 3B's `customer_feedback.csv` is stored separately in [`data/lab_03b`](../data/lab_03b/).
+2. If you downloaded the whole repository ZIP, extract it once and open `ESPC_Code_Lab/data`.
+3. Optional: use the [execution audit workbook](../Optional_Resources/WORKSHOP_EXECUTION_AUDIT.xlsx) for instructor-led testing; attendees do not need it to complete Lab 0 or the core route.
 
 Keep the data files on your computer. You will upload them to your own
 Lakehouse in Lab 1. The setup notebook and pipeline template are separate
@@ -99,8 +93,7 @@ and PRD are targets for the approved CI/CD process.
 13. Open the downloaded source package.
 14. Confirm that it contains all expected files and the `data` folder.
 15. Record unavailable optional capabilities without stopping the core workshop.
-16. Record the DEV workspace name and capacity name in
-    `WORKSHOP_EXECUTION_AUDIT.xlsx`.
+16. Note the DEV workspace name and capacity name so you can select the right workspace in subsequent labs.
 
 The suffix in the example is not part of a fixed workspace name. For example,
 if your suffix is `s042`, your development workspace is
@@ -184,16 +177,14 @@ demonstrated by the instructor without blocking the core data labs.
 ## Expected result and verification
 
 **Expected result:** Your own DEV workspace is accessible on a suitable
-capacity, and you have the workshop files and audit workbook. TST and PRD are
+capacity, and you have the workshop source files. TST and PRD are
 not created or operated directly in this lab.
 
 1. Select **Workspaces**, open `ESPC26_Retail_AI_DEV_<suffix>`, and confirm
    the name and your create/edit access.
 2. Check that the selected capacity is available and that **New item** offers
    the core item types listed in the steps above.
-3. Open the local `data` folder and audit workbook. Confirm the source inventory
-   above is present, and record your workspace, capacity, and result on the
-   `Lab Steps` sheet.
+3. Open the local `data` folder. Confirm the required 11 operational CSVs and `ingestion_config.csv` are present. Note your workspace and capacity names; use the optional workbook only if you wish.
 4. Record any unavailable core requirement as **blocked**. Record optional
    Data Agent or Foundry access separately; do not mark it as passed without
    checking it.
