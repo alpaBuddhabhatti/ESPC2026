@@ -95,3 +95,8 @@ the manifest row counts, carry lineage values, and have matching success and
 count audit records. Silver, Gold, AI enrichment, the Warehouse, the Data
 Agent, and the incremental pipelines have not been run or verified in Test.
 Portal deployment is manual and does not establish automated CI/CD.
+
+
+## Optional additional scenarios
+
+After the core workshop, follow [Additional Labs](Additional_Labs/README.md) for metadata-driven store expenses (full and incremental) and a focused retail Data Agent. These are separate from the core route.
