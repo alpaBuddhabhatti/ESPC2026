@@ -46,7 +46,7 @@ From the extracted `data` folder, select `orders.csv`, `order_items.csv`, `produ
    from the local `data` folder. Confirm all 12 CSV files appear under `Files/source/retail`.
    The feedback fixture is in the separate [`data/lab_03b` folder](../data/lab_03b/) and should only be downloaded and uploaded for Lab 3B.
 5. In Explorer, select the ellipsis beside **Tables**, select **New schema**,
-   and create each of `bronze`, `silver`, `gold`, and `quarantine`.
+   and create each of `bronze`, `silver`, and `quarantine`.
    These schemas group the workshop tables.
 6. Return to your workspace. Select **New item**, search for **Warehouse**,
    and create `wh_espc26_retail`.
@@ -123,7 +123,7 @@ available for ingestion.
 2. Open the Lakehouse, expand **Files** > **source** > **retail**, and compare
    the eleven operational filenames and `ingestion_config.csv` with
    the **Required files** list above. Under **Tables**, confirm the
-   `bronze`, `silver`, `gold`, and `quarantine` schemas are present.
+   `bronze`, `silver`, and `quarantine` schemas are present.
 3. Open `ingestion_config.csv` from the workshop package and check that each
    active source has a target and load order. Record or inspect the observed results; the optional workbook is not required. Investigate missing files or configuration before
    continuing to ingestion.
