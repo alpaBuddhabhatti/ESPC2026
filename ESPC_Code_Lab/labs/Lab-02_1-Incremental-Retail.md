@@ -1,8 +1,8 @@
 ---
-title: Lab 02_1 - Incremental Retail Ingestion
-description: Exercise new and changed retail records after the initial Bronze load
+title: Lab 02_1 - Incremental Retail Ingestion (Bronze Only)
+description: Ingest new retail CSV files into Bronze without overwriting the initial load
 author: Alpa Buddhabhatti
-ms.date: 2026-11-27
+ms.date: 2026-12-01
 ms.topic: tutorial
 keywords:
   - Microsoft Fabric
@@ -12,237 +12,159 @@ keywords:
 estimated_reading_time: 30
 ---
 
-## Before starting
+# Lab 02_1 — Incremental Retail Ingestion (Bronze Only)
 
-Optional advanced exercise only. Complete the core route through Lab 6 (or record unavailable optional capabilities), and save the clean Lab 4 benchmark first. Do not rerun the full-load pipeline after appending changes. Import the child before binding it in the parent; select your own resources through Fabric, not JSON GUID replacement. Refresh Silver and Warehouse Gold before retesting agents. The exported parent is older than the live DEV implementation; do not assume it includes downstream notebook activities.
+## Objective and boundary
 
-## Required files and configuration
-
-Use the two existing ZIPs in [pipeline_templates](../pipeline_templates/): `pl_espc26_ingest_retail_Lab_2_1.zip` (parent) and `pl_espc26_ingest_retail_Lab_2_1_chid.zip` (child; spelling intentional). The latest DEV Git definitions were reviewed on 30 November; these attendee ZIPs have not been compared or re-exported.
-
-1. Complete the initial Bronze, Silver and Gold labs and save the benchmark.
-2. In your existing Lakehouse create Files/BO1/orders, Files/BO1/order_items and Files/BO1/refunds. Upload only the three 20261127 CSVs initially.
-3. The DEV parent reads **config.ingestion_sources_incremental**, not config.ingestion_sources. The Bronze setup notebook does not create this table. In an existing notebook attached to your Lakehouse, use Spark SQL to create it from the three existing source configurations, only if it does not already exist:
-
-   ```sql
-   %%sql
-   CREATE TABLE IF NOT EXISTS config.ingestion_sources_incremental USING DELTA AS
-   SELECT *, concat(source_name, '_') AS file_prefix FROM config.ingestion_sources
-   WHERE source_name IN ('orders','order_items','refunds');
-
-   UPDATE config.ingestion_sources_incremental
-   SET source_path = concat('Files/BO1/', source_name),
-       load_type = 'incremental', is_active = true;
-
-   SELECT config_id, source_name, source_path, load_type, file_prefix, is_active
-   FROM config.ingestion_sources_incremental;
-   ```
-
-   Use only a fresh attendee incremental configuration; if the table already exists inspect it before changing it. Expect exactly three active incremental rows, with the original Bronze target schemas and tables. This proposed setup SQL has not been executed in Fabric. Allow SQL endpoint synchronization before running the parent. Do not modify the original full-load configuration.
-4. Import the child into a blank pipeline first, then the parent. Select your own Lakehouse and connection. In the child inspect ReadConfig, Get Metadata, CopyCsvToBronze and all four audit Copy activities (both Source and Destination). In the parent inspect ReadConfig and Get Metadata. Select the imported child in Invoke pipeline1. Preserve fileList and sourceConfig parameter expressions and wait-on-completion.
-5. Before running the imported parent, remove any BuildOperationalGold and PublishFeedbackGold notebook activities and their dependent links. For this exercise remove EnrichCustomerFeedback too; optional AI runs separately. Keep ingestion and its failure gate. Run Silver manually after successful ingestion (remove any existing TransformBronzeToSilver activity to avoid duplicate or premature execution). Then run Warehouse refresh SQL in Lab 4.
-6. Validate and save both pipelines. Check that the parent discovers CSV files from the configured BO1 folders and passes fileList and sourceConfig to the child. The child checks the filename ledger and appends eligible files. Do not run if the imported template differs and cannot be reconciled.
-
-Run [warehouse_refresh.sql](../sql/warehouse_refresh.sql) in the Warehouse after successful Silver validation and endpoint synchronization.
-
-## Objective
-
-After the initial load in [Lab 2](Lab-02-Bronze-Ingestion.md), process new and
-changed retail records without replacing existing Bronze data. Use a separate
-pipeline named `pl_espc26_ingest_retail_Lab_2_1`. The intended connected flow is:
+This optional lab extends [Lab 2](Lab-02-Bronze-Ingestion.md). **Only ingest and validate incremental files in the Lakehouse Bronze tables.** Do not run Silver transformations, Gold notebooks, Warehouse SQL, Fabric Data Agents, or Foundry in this exercise.
 
 ```text
-Lab 2 initial load
-    -> Lab 02_1 incremental Bronze ingestion
-    -> Lab 3 Silver validation and current-state processing
-    -> Warehouse Gold (SQL refresh)
+Initial Bronze tables (Lab 2)
+       +
+Three new BO1 CSV files
+       |
+       v
+Incremental parent pipeline -> child pipeline -> Bronze append + ingestion audit
+       |
+       v
+Validate Bronze counts, new rows and file history
 ```
 
-Keep the Lab 2 pipeline and instructions unchanged. After the incremental
-handoff, do not rerun its full-load pipeline against these Bronze tables: an
-eligible full load can overwrite both the data and schema.
+The existing Lab 2 full-load pipeline is separate and must not be rerun against these tables after the increment, because eligible full-load copies can overwrite Bronze data.
 
-The original business requirement is **BO0** and the new business requirement
-is **BO1**. BO0 source files remain in their existing Lab 2 location. The
-separate BO1 Lakehouse input folders are:
+## Prerequisites and files
 
-* `Files/BO1/orders`
-* `Files/BO1/order_items`
-* `Files/BO1/refunds`
+1. Complete [Lab 2](Lab-02-Bronze-Ingestion.md) and verify that the initial Bronze tables and ingestion audit exist. Record the original counts: **120 orders, 120 order items, and 2 refunds**.
+2. Use these existing [pipeline templates](../pipeline_templates/):
+   - `pl_espc26_ingest_retail_Lab_2_1_chid.zip` — child (the filename is spelled `chid` in the repository).
+   - `pl_espc26_ingest_retail_Lab_2_1.zip` — parent.
+3. Use the three files dated `20261127` from [incremental/retail](../data/incremental/retail/). Upload only these three files initially:
+   - `orders/2026/11/27/orders_20261127_090000.csv`
+   - `order_items/2026/11/27/order_items_20261127_090000.csv`
+   - `refunds/2026/11/27/refunds_20261127_150000.csv`
 
-## Retail changes
+In your existing `lh_espc26_retail` Lakehouse, create these **Files** folders and upload each CSV to its corresponding folder (upload the CSV, not its local dated folder):
 
-The supplied examples use the original workshop keys. Each change file contains
-a complete record and `_source_version`, a positive integer assigned by the
-simulated source for that record. Initial Lab 2 records are logically version
-zero. The implementation must preserve this ordering even if files arrive out
-of order. The filenames and folder dates are not record versions.
+| Lakehouse Files folder | File to upload |
+|---|---|
+| `Files/BO1/orders` | `orders_20261127_090000.csv` |
+| `Files/BO1/order_items` | `order_items_20261127_090000.csv` |
+| `Files/BO1/refunds` | `refunds_20261127_150000.csv` |
 
-| Change | Example | Expected current Silver state |
-|---|---|---|
-| New order | Order `1001` for customer `1` at store `1` | One new order |
-| New order item | Item `1001` for order `1001`, product `1` | One new order item |
-| Refund update | Refund `2` changes from pending to completed | One refund `2`, completed |
-| Late delivery | Older pending version of refund `2` arrives later | Refund `2` remains completed |
+The previous `Files/source/retail` input files are unchanged.
 
-The files are under [incremental retail examples](../data/incremental/retail/).
-The older refund file has version `1`; the completed refund has version `2`.
-The original fixture has refund `2` in the pending state.
+## Step 1 — Prepare incremental configuration
 
-The original and incremental files must be processed as separate inputs. A
-source adapter for a future API, SharePoint list or Dynamics 365 entity must
-translate its own change semantics into a supported contract. A checkpoint or
-delta token is not automatically a sortable record version, and partial updates
-must not be treated as full records.
+The reviewed DEV parent expects `config.ingestion_sources_incremental`; the original Bronze setup notebook does **not** create that table.
 
-## Planned end-to-end exercise
+Attach an existing notebook to your Lakehouse. In a **fresh** lab environment, execute the following Spark SQL cell. If the incremental configuration already exists, inspect it instead of overwriting it:
 
-Use these steps for a controlled end-to-end exercise in your workshop workspace:
+```sql
+%%sql
+CREATE TABLE IF NOT EXISTS config.ingestion_sources_incremental
+USING DELTA AS
+SELECT *, concat(source_name, '_') AS file_prefix
+FROM config.ingestion_sources
+WHERE source_name IN ('orders', 'order_items', 'refunds');
 
-1. Complete Lab 2 and validate its eleven Bronze tables. Record the baseline
-   counts before any incremental processing.
-2. Deploy and validate the separate incremental pipeline. Configure its input
-   folders for BO1 separately from the original Lab 2 files.
-3. Deliver the order, order-item and completed-refund examples with
-   `20261127` in their filenames to their respective BO1 folders. Confirm the three folder paths in the incremental configuration. Run the ingestion parent once, verify success, run the Silver notebook manually, then refresh Warehouse Gold.
-4. Confirm that the original orders remain, order `1001` and its item each
-   appear once, and refund `2` is completed.
-5. Optional replay test: Run the new pipeline again without adding files. Confirm that no duplicate
-   business records or Bronze versions are added.
-6. For a separate late-arrival test, deliver the older refund file with
-   `20261126` in its filename to `Files/BO1/refunds`. Keep the configured refunds folder unchanged; the latest DEV parent discovers CSV filenames in that folder. Verify that refund `2` remains completed.
-7. Optional isolated failure test: Test a failed run and retry in an isolated workshop workspace. Confirm that
-   an interrupted write cannot produce duplicate records when retried.
+UPDATE config.ingestion_sources_incremental
+SET source_path = concat('Files/BO1/', source_name),
+    load_type = 'incremental',
+    is_active = true;
 
-Replay, late-arrival and interrupted-write checks remain unverified. If a
-failure occurs, stop and inspect before attempting a retry.
+SELECT config_id, source_name, source_path, target_schema,
+       target_table, load_type, file_prefix, is_active
+FROM config.ingestion_sources_incremental;
+```
 
-Baseline and increment files must be immutable. Detecting changed content at an
-already successful path and failing for investigation is a future requirement,
-not a feature of the current filename check. Run only one incremental pipeline
-instance at a time. After a failure, inspect the target and audit before any
-retry: a copy may have succeeded before its audit write failed.
+Verify **exactly three active rows** for `orders`, `order_items` and `refunds`, pointing to the three BO1 folders and the existing Bronze targets. Do not edit `config.ingestion_sources` used by Lab 2.
 
-## Acceptance checks
+**Important:** This configuration SQL is based on the DEV parent definition and has not been executed in a clean attendee workspace. If your metadata table has different column names or types, inspect the schema first; do not force the script to run. Allow the Lakehouse SQL analytics endpoint to synchronize before the pipeline's ReadConfig lookup.
 
-* The original `bronze.orders` rows remain available after the increment.
-* The new order and its item each have one current Silver row.
-* If the optional late-arrival test is performed, both refund changes remain traceable in Bronze; Silver retains the newer
-  completed version after the older file arrives.
-* If tested, replaying a file or retrying after an interrupted write should not create
-  duplicate versions. File audit status alone is not sufficient for this check.
-* Duplicate keys with conflicting content at the same version are reported,
-  not selected arbitrarily.
-* Inventory snapshots remain historical. Gold must select the appropriate
-  latest snapshot when reporting current stock.
-* Missing records in an incremental file do not imply deletion.
-* The updated Gold results are validated separately. The completed refund
-  changes the original fixture's pending and completed refund totals.
+## Step 2 — Import and bind the pipelines
 
-## Scope and limitations
+1. Create a blank pipeline and import the **child** ZIP first. Then create a second blank pipeline and import the **parent** ZIP.
+2. Rebind every workspace, Lakehouse and connection reference to **your own** resources using the Fabric UI. Do not retain or manually copy resource GUIDs from another workspace.
+3. In the parent, check `ReadConfig`, `Get Metadata`, the file filter and `Invoke pipeline1`. Select **your imported child** in the Execute Pipeline activity; retain its `fileList` and `sourceConfig` parameter expressions, with wait-on-completion.
+4. In the child, check `ReadConfig`, `CopyCsvToBronze`, and the audit-related Copy activities, including **both Source and Destination** settings. Confirm they target your own Bronze Lakehouse and audit tables.
+5. The parent must perform **Bronze ingestion only**. If your imported version has any downstream `TransformBronzeToSilver`, `BuildOperationalGold`, `EnrichCustomerFeedback`, or `PublishFeedbackGold` activities, **remove or disable these activities and reconcile their dependency links** before running. Preserve source ingestion, the child calls and failure reporting.
+6. Validate and save the parent and child. If activity bindings or expressions cannot be verified, **do not run the pipeline**.
 
-The examples cover CSV orders, order items and refunds. The implementation
-must also preserve the other Lab 2 tables and define their incremental
-behavior, including inventory snapshots. API, SharePoint, on-premises and
-Dynamics 365 connectors are future extensions, not implemented in this lab.
-Do not claim production exactly-once processing or concurrent-run safety from
-the workshop file ledger.
+The repository ZIP exports have **not** been compared against the latest DEV definitions or end-to-end tested in a fresh attendee workspace. Inspect the imported definitions rather than assuming they match the instructions.
 
-## Expected result and verification
+## Step 3 — Run incremental Bronze ingestion
 
-**Expected result:** The supplied new order and item are retained alongside the
-original records, and Silver shows the latest refund 2 as completed. After the
-three `20261127` files have each been copied once, the expected Bronze counts
-are 121 orders, 121 order items, and 3 refunds; Silver has 121 orders, 121
-order items, and 2 refunds. These values assume the clean original fixture and
-no other changes. The older `20261126` refund file, if subsequently copied
-once, adds another Bronze refund row but must not change the Silver result.
+1. Confirm the three CSV files are in the BO1 folders and the incremental configuration has three active rows.
+2. Run `pl_espc26_ingest_retail_Lab_2_1` **once**.
+3. In **Output**, inspect the parent and each child invocation. Check the discovered filenames, copy outcome, row counts, and ingestion audit. Each of the three supplied files contains **one row**.
+4. If a copy or audit step fails, inspect the target and audit before retrying. A successful copy can precede a failed audit write.
 
-1. In your DEV workspace, open `pl_espc26_ingest_retail_Lab_2_1` and select
-   **Output**. Refresh and open the relevant completed run. Confirm the parent
-   status and inspect the three child invocations and the separate Silver notebook run. Record the run ID and any errors. A successful parent and
-   notebook do not by themselves prove that files were copied or skipped.
-2. Inspect each child run's activity output and audit records for the exact
-   configured filename and copied row count. The three supplied `20261127`
-   files each contain one row. A skipped source has no new successful copy
-   count; use the corresponding earlier successful run as evidence instead.
-   Use the child run ID when filtering audit records if that is the ID
-   recorded by the child. Do not run the pipeline again just to inspect it.
-   To find the relevant audit evidence, open a notebook attached to your
-   Lakehouse and run these read-only cells:
+## Step 4 — Validate Bronze only
 
-   ```sql
-   %%sql
-   SELECT pipeline_run_id, config_id, source_name, source_file, status,
-          start_time_utc, end_time_utc
-   FROM audit.ingestion_runs
-   WHERE source_name IN ('orders', 'order_items', 'refunds')
-   ORDER BY start_time_utc DESC;
-   ```
+Run these read-only Spark SQL cells in a notebook attached to `lh_espc26_retail`:
 
-   ```sql
-   %%sql
-   SELECT pipeline_run_id, config_id, source_name, source_file,
-          rows_read, rows_copied, recorded_at_utc
-   FROM audit.ingestion_counts
-   WHERE source_name IN ('orders', 'order_items', 'refunds')
-   ORDER BY recorded_at_utc DESC;
-   ```
+```sql
+%%sql
+SELECT 'bronze.orders' AS table_name, COUNT(*) AS row_count FROM bronze.orders
+UNION ALL SELECT 'bronze.order_items', COUNT(*) FROM bronze.order_items
+UNION ALL SELECT 'bronze.refunds', COUNT(*) FROM bronze.refunds;
+```
 
-   Match the filename, run ID, and configuration ID across the outputs.
-   An earlier Lab 2 record for the same source name is not evidence that the
-   incremental file was copied.
-3. Open a notebook attached to your `lh_espc26_retail`. Run the following
-   read-only Spark SQL cell and compare the counts with the phase-specific
-   expectations above:
+| Bronze table | Initial Lab 2 | After three BO1 files |
+|---|---:|---:|
+| `bronze.orders` | 120 | **121** |
+| `bronze.order_items` | 120 | **121** |
+| `bronze.refunds` | 2 | **3** |
 
-   ```sql
-   %%sql
-   SELECT 'bronze.orders' AS table_name, COUNT(*) AS row_count FROM bronze.orders
-   UNION ALL SELECT 'bronze.order_items', COUNT(*) FROM bronze.order_items
-   UNION ALL SELECT 'bronze.refunds', COUNT(*) FROM bronze.refunds
-   UNION ALL SELECT 'silver.orders', COUNT(*) FROM silver.orders
-   UNION ALL SELECT 'silver.order_items', COUNT(*) FROM silver.order_items
-   UNION ALL SELECT 'silver.refunds', COUNT(*) FROM silver.refunds;
-   ```
+Verify the new order and order item, and inspect the raw history for refund 2:
 
-4. In separate notebook cells, check the new keys and refund history:
+```sql
+%%sql
+SELECT * FROM bronze.orders WHERE order_id = 1001;
+SELECT * FROM bronze.order_items WHERE order_item_id = 1001;
+SELECT * FROM bronze.refunds WHERE refund_id = 2;
+```
 
-   ```sql
-   %%sql
-   SELECT 'silver.orders' AS table_name, COUNT(*) AS matching_rows
-   FROM silver.orders WHERE order_id = 1001
-   UNION ALL
-   SELECT 'silver.order_items', COUNT(*)
-   FROM silver.order_items WHERE order_item_id = 1001 AND order_id = 1001;
-   ```
+`bronze.refunds` should retain the **original pending refund** and the **new completed version** as separate source records. Bronze deliberately retains change history; **this lab does not merge them into one current-state record**.
 
-   Each count should be **1**. Then run:
+Confirm the audit records against the actual parent and child run IDs:
 
-   ```sql
-   %%sql
-   SELECT refund_id, status, _source_version
-   FROM bronze.refunds
-   WHERE refund_id = 2
-   ORDER BY _source_version;
-   ```
+```sql
+%%sql
+SELECT pipeline_run_id, config_id, source_name, source_file, status,
+       start_time_utc, end_time_utc
+FROM audit.ingestion_runs
+WHERE source_name IN ('orders', 'order_items', 'refunds')
+ORDER BY start_time_utc DESC;
+```
 
-   ```sql
-   %%sql
-   SELECT refund_id, status, _source_version
-   FROM silver.refunds
-   WHERE refund_id = 2;
-   ```
+```sql
+%%sql
+SELECT pipeline_run_id, config_id, source_name, source_file,
+       rows_read, rows_copied, recorded_at_utc
+FROM audit.ingestion_counts
+WHERE source_name IN ('orders', 'order_items', 'refunds')
+ORDER BY recorded_at_utc DESC;
+```
 
-   Bronze should retain the original pending row and the completed version 2
-   row. If the late file was copied, it should also contain pending version 1.
-   Silver should contain exactly one refund 2, `completed`, at version `2`.
-   The version queries apply after the versioned incremental files have been
-   ingested; a clean initial snapshot may not have that column.
-5. Record the actual outputs and any mismatch in the audit workbook. If a
-   table or column is missing, verify the attached Lakehouse and that the
-   relevant ingestion and Silver activities completed; investigate permissions
-   and errors before retrying. If using the SQL analytics endpoint instead of
-   a notebook, allow for synchronization delay before concluding data is
-   missing. Record replay, late-arrival, failure, retry, and duplicate-version
-   checks as **not run** unless each was actually exercised and verified.
+A successful pipeline status alone does not establish that the expected rows were copied: reconcile exact filenames, run IDs and counts.
+
+## Optional Bronze-only checks
+
+**Replay:** Without uploading more files, rerun the incremental pipeline as an isolated test. The filename-based audit is intended to skip already successful filenames. Check **Bronze counts and audit output**, not just the pipeline status. Replay safety is not a verified production guarantee.
+
+**Late-arriving file:** Upload `refunds_20261126_090000.csv` into `Files/BO1/refunds`, then run the incremental parent. If processed once, **Bronze refunds rises to 4** and retains the original, version 2 and later-arriving version 1 records. Bronze does **not** choose the winning version here; that belongs in a separate Silver exercise.
+
+Do not infer deletes from missing incremental records. Keep input files immutable, run only one incremental instance at a time, and investigate incomplete copy/audit states before retrying.
+
+## Completion checklist
+
+- [ ] Three BO1 folders contain the expected initial files.
+- [ ] Three active entries exist in `config.ingestion_sources_incremental`.
+- [ ] Parent and child pipelines point to this workspace's Lakehouse and connections.
+- [ ] No Silver, Gold, Warehouse or AI activities execute in the incremental pipeline.
+- [ ] Bronze counts are **121 / 121 / 3** after the three initial increments.
+- [ ] Original Bronze records and the new refund version are both present.
+- [ ] Exact filenames and copied rows reconcile with ingestion audit.
+
+**End of Lab 2.1.** If you want to produce a current-state view later, continue separately with [Lab 3 — Silver](Lab-03-Silver-Transformation.md). Gold is handled in [Lab 4](Lab-04-Gold-Analytics.md), **not in this lab**.
