@@ -43,8 +43,7 @@ From the extracted `data` folder, select `orders.csv`, `order_items.csv`, `produ
    subfolder named `retail`.
 4. Select the ellipsis beside `retail`, choose **Upload** > **Upload files**,
    and select the eleven operational CSV files and `ingestion_config.csv`
-   from the local `data` folder. Do not upload `manifest.json` as a
-   source file. Confirm all 12 CSV files appear under `Files/source/retail`.
+   from the local `data` folder. Confirm all 12 CSV files appear under `Files/source/retail`.
    The feedback fixture is in the separate [`data/lab_03b` folder](../data/lab_03b/) and should only be downloaded and uploaded for Lab 3B.
 5. In Explorer, select the ellipsis beside **Tables**, select **New schema**,
    and create each of `bronze`, `silver`, `gold`, and `quarantine`.
@@ -67,7 +66,7 @@ without first checking whether the upload completed.
 2. Confirm that every source file is present.
 3. Open the local `data/ingestion_config.csv` in a spreadsheet or text editor.
 4. Confirm that each active source has a target table and load order.
-5. Compare the file count with the published source manifest.
+5. Confirm exactly 12 CSV files are present.
 
 ## Expected result
 
@@ -99,7 +98,7 @@ Before continuing, confirm that:
   `ingestion_config.csv`.
 * Every active source in `ingestion_config.csv` has a target table and load
   order.
-* The source file count matches the published manifest.
+* All 12 required CSV files are present.
 * You verify the outcome before continuing (the optional workbook is not required).
 
 ## Expected result and verification
@@ -113,7 +112,7 @@ available for ingestion.
    checkpoint as **blocked** and use the stated Lakehouse endpoint fallback.
 2. Open the Lakehouse, expand **Files** > **source** > **retail**, and compare
    the eleven operational filenames and `ingestion_config.csv` with
-   the **Required files** list above. The [manifest](../data/manifest.json) is only a reference for expected operational row counts. Under **Tables**, confirm the
+   the **Required files** list above. Under **Tables**, confirm the
    `bronze`, `silver`, `gold`, and `quarantine` schemas are present.
 3. Open `ingestion_config.csv` from the workshop package and check that each
    active source has a target and load order. Record or inspect the observed results; the optional workbook is not required. Investigate missing files or configuration before
