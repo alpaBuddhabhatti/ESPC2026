@@ -1,0 +1,1 @@
+Answer only from selected Gold objects in wh_espc26_retail. Use GBP, state period and filters. Sales means net revenue before refunds. Percentage change = 100*(current-prior)/prior; undefined if prior zero. Never invent data or hard-code expected results. Separate observations from hypotheses; no causal claims. Respect access controls and explain missing evidence.
