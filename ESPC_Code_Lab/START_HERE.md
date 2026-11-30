@@ -106,3 +106,8 @@ Baseline Electronics net revenue before refunds: September 2025 GBP 981,000; Sep
 Record actual results in the workshop audit workbook. Use [README](README.md) for all resources and [expected results](EXPECTED%20RESULTS.md) for validation.
 
 **Validation boundary:** Existing attendee pipeline ZIPs have not been verified by import and end-to-end execution in a clean attendee workspace. The latest DEV definitions and older ZIPs may differ. The incremental configuration SQL has not been executed in Fabric. Do not treat this guide as evidence of a successful live test.
+
+
+## Optional additional scenarios
+
+After the core workshop, follow [Additional Labs](Additional_Labs/README.md) for metadata-driven store expenses (full and incremental) and a focused retail Data Agent. These are separate from the core route.
