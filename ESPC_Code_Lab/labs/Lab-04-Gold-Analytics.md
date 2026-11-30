@@ -29,7 +29,7 @@ Build business-ready data products for sales, inventory and returns/refunds; val
    and return performance tables. If the connected incremental pipeline has
    already run successfully, inspect its `BuildOperationalGold` activity
    instead of running the notebook again.
-3. Import [nb_espc26_feedback_to_gold.ipynb](../notebooks/nb_espc26_feedback_to_gold.ipynb)
+3. **Optional — only if Lab 3B succeeded:** Import [nb_espc26_feedback_to_gold.ipynb](../notebooks/nb_espc26_feedback_to_gold.ipynb)
    and attach the same default Lakehouse. After the current Lab 3B run
    succeeds, run this notebook to publish feedback with its review status.
    If the connected pipeline already succeeded, inspect
@@ -186,3 +186,6 @@ decline. Those benchmark values are not a guarantee for changed data.
    original text, AI fields and `pending` review status. Record this path as
    blocked if the input or refresh is unavailable. Do not treat generated
    sentiment or summaries as independently verified facts.
+
+
+Next: [Lab 5 — Data Agent and Foundry](Lab-05-AI-Experience.md). The first-run CTAS script is not a refresh script; do not rerun it against existing tables. The incremental extension requires a separately validated Warehouse refresh.
