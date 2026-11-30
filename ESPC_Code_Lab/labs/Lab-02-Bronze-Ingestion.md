@@ -40,9 +40,7 @@ Optionally test a missing-file failure after the initial load succeeds.
 > pipeline export, including the later filename check, has not been tested
 > end to end there. A template can contain another workspace's Lakehouse and
 > connection identifiers. Do not run it until every reference has been rebound
-> to your resources and validated. An earlier export also contained a
-> disconnected `PromoteStagedToBronze` activity; remove it from the imported
-> loop if present. If you cannot verify the references or remove that activity,
+> to your resources and validated. The 30 November DEV definition has no `PromoteStagedToBronze` activity. An older attendee ZIP may still contain it; remove it only if present and disconnected. If you cannot verify the references or remove that activity,
 > record Lab 2 as blocked.
 >
 > The existing pipeline also replaces the Bronze table schema on full loads.
@@ -124,6 +122,8 @@ the pipeline uses those tables to decide what to load and where to log results.
    delete tables or rerun blindly.
 
 ## Prepare the pipeline
+
+The 30 November DEV definition confirms the six data-access activities listed below. This is a definition review, not a clean-workspace test of the existing ZIP.
 
 The [audit contract](../Metadata%20and%20Pipeline%20Audit%20Contract.md)
 describes the intended control and audit tables. The required setup creates
