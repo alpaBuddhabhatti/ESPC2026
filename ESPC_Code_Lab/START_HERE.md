@@ -16,7 +16,7 @@ Follow [Lab 0](labs/Lab-00-Environment-Setup.md) and [Lab 1](labs/Lab-01-Fabric-
 
 - In Lab 0, create `ESPC26_Retail_AI_DEV_<suffix>`, `ESPC26_Retail_AI_TST_<suffix>` and `ESPC26_Retail_AI_PRD_<suffix>` on an approved Fabric capacity, using the same suffix. Leave TST and PRD empty; use DEV for the core labs.
 - Create Lakehouse `lh_espc26_retail` with schemas enabled, and Warehouse `wh_espc26_retail`.
-- Create bronze, silver, gold and quarantine schemas in the Lakehouse.
+- Create bronze, silver and quarantine schemas in the Lakehouse.
 - Under Files, create source/retail. Upload these 12 CSVs from [data](data/):
 
 | Operational CSVs | Configuration |
@@ -80,16 +80,14 @@ For each imported notebook, attach your own default Lakehouse before running. Ru
 |---|---|
 | [3 — Silver](labs/Lab-03-Silver-Transformation.md) | Import and run [Silver notebook](notebooks/nb_espc26_silver_metadata.ipynb); check quality gates. |
 | [3B — Optional AI](labs/Lab-03B-AI-Functions.md) | Download [customer_feedback.csv](data/lab_03b/customer_feedback.csv) from its separate GitHub folder and upload the CSV to Files/source/retail, import and run [AI enrichment notebook](notebooks/nb_espc26_ai_enrichment.ipynb) if available. |
-| [4 — Gold](labs/Lab-04-Gold-Analytics.md) | Import and run [Gold notebook](notebooks/nb_espc26_silver_to_gold.ipynb). |
-| Lab 4 optional feedback | Import and run [feedback Gold notebook](notebooks/nb_espc26_feedback_to_gold.ipynb) only after current AI enrichment succeeds. |
-| Lab 4 Warehouse | Open your Warehouse > New SQL query; execute [warehouse_materialise.sql](sql/warehouse_materialise.sql) for initial creation only, after Lakehouse SQL endpoint sync. |
-| Lab 4 validation | Run [benchmark.sql](sql/benchmark.sql) on Lakehouse SQL endpoint and Warehouse; reconcile. |
+| [4 — Gold](labs/Lab-04-Gold-Analytics.md) | Run [warehouse_materialise.sql](sql/warehouse_materialise.sql) in Warehouse for first creation, or [warehouse_refresh.sql](sql/warehouse_refresh.sql) for existing tables. |
+| Lab 4 validation | Run [benchmark.sql](sql/benchmark.sql) in Warehouse and reconcile with Lakehouse Silver. |
 | [5A — Fabric Data Agent](labs/Lab-05-AI-Experience.md) | Create agent, select your own Warehouse Gold tables, configure instructions, test and publish. |
 | [5B — Foundry](labs/Lab-05-AI-Experience.md) | Create agent with approved model, connect published Data Agent using supported Fabric IQ tool, test against SQL. |
 | [6 — End-to-end](labs/Lab-06-End-to-End-Validation.md) | Validate source-to-Gold and available AI evidence; optional deployment exercise. |
 | [2.1 — Optional incremental](labs/Lab-02_1-Incremental-Retail.md) | Only after baseline; follow separate configuration and child-before-parent import steps. |
 
-Baseline Electronics net revenue before refunds: September 2025 GBP 981,000; September 2026 GBP 585,000; decline 40.4% rounded. Warehouse copies do not automatically refresh when Gold changes. The first-run CTAS script is not a refresh script.
+Baseline Electronics net revenue before refunds: September 2025 GBP 981,000; September 2026 GBP 585,000; decline 40.4% rounded. Refresh Warehouse Gold after Silver changes. The first-run CTAS script is not a refresh script.
 
 ## 6. Troubleshooting and completion
 
@@ -99,7 +97,7 @@ Baseline Electronics net revenue before refunds: September 2025 GBP 981,000; Sep
 | Connection offline | Own OAuth credentials, permissions and sign-in |
 | Pipeline references another workspace | Rebind every affected activity before running |
 | Lookup cannot see metadata | Setup succeeded; SQL endpoint synchronization; correct connection |
-| Gold absent in Warehouse | Gold notebook success, SQL endpoint sync, initial materialisation |
+| Gold absent in Warehouse | Silver success, SQL endpoint sync, Warehouse SQL execution |
 | AI unavailable | Record blocked; continue core SQL validation |
 | Pipeline fails | Inspect Output and audit; do not blindly retry |
 
