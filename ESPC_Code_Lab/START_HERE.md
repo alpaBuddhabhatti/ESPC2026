@@ -14,7 +14,7 @@ This is the attendee quick-start guide. Follow the linked labs for detailed inst
 
 Follow [Lab 0](labs/Lab-00-Environment-Setup.md) and [Lab 1](labs/Lab-01-Fabric-Foundation.md).
 
-- Create workspace `ESPC26_Retail_AI_DEV_<suffix>` on an available Fabric capacity.
+- In Lab 0, create `ESPC26_Retail_AI_DEV_<suffix>`, `ESPC26_Retail_AI_TST_<suffix>` and `ESPC26_Retail_AI_PRD_<suffix>` on an approved Fabric capacity, using the same suffix. Leave TST and PRD empty; use DEV for the core labs.
 - Create Lakehouse `lh_espc26_retail` with schemas enabled, and Warehouse `wh_espc26_retail`.
 - Create bronze, silver, gold and quarantine schemas in the Lakehouse.
 - Under Files, create source/retail. Upload these 12 CSVs from [data](data/):
