@@ -60,6 +60,8 @@ presentation.
 
 ## Pipeline template limitations
 
+The 30 November DEV Git definitions were reviewed separately from the attendee ZIPs. Lab 2.1 uses config.ingestion_sources_incremental and discovers CSV files by folder; the Bronze setup notebook does not create that separate table. Follow Lab 2.1's configuration instructions only after the baseline. The supplied ZIPs remain unchanged and require verification.
+
 The pipeline templates have not been validated by import and execution in a
 clean attendee workspace. They contain references to the original DEV
 environment and must be reviewed and rebound before use or distribution.
