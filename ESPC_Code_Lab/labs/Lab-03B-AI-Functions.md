@@ -74,19 +74,10 @@ operational ingestion sources.
    functions, and writes complete results to `silver.customer_feedback_enriched`.
 6. Confirm eight unique feedback IDs and compare the original text with the
    source CSV. Inspect generated values against that text and record mistakes.
-7. Confirm each result is marked `pending`. The feedback Gold notebook
-   publishes complete feedback rows, but does not change their review status.
+7. Confirm each result is marked `pending`. Keep the enriched rows in Silver until the Warehouse publication step.
    The AI fields are unreviewed and must not be presented as verified facts.
 
-Run one enrichment at a time, and run the feedback Gold notebook only after
-the current enrichment notebook reports success. The DEV incremental pipeline
-can orchestrate these notebooks in sequence when configured as described in
-[Lab 02_1](Lab-02_1-Incremental-Retail.md); it is not scheduled by this lab.
-The notebook records a run ID and status in
-`silver.customer_feedback_run_status`; Gold checks this against the Silver
-rows. A failure before the status write can leave an older success status, so
-always check the latest notebook run as well. This teaching check is not a
-transaction across tables.
+Run one enrichment at a time. Verify the current notebook run succeeded and its run ID matches silver.customer_feedback_run_status and the enriched rows.
 
 ## Required outputs
 
@@ -164,11 +155,7 @@ Do not report the fallback as successful AI Functions execution.
 
 ## Gold handoff
 
-Run `nb_espc26_feedback_to_gold` in [Lab 4](Lab-04-Gold-Analytics.md) after
-this lab succeeds. It publishes the original text and AI fields to
-`gold.customer_feedback`, including `review_status`. An existing Gold table can
-be stale if enrichment or the Gold refresh fails. Verify the current run before
-using it.
+After successful enrichment, follow the optional Warehouse feedback publication in Lab 4. Do not run the legacy feedback Gold notebook.
 
 ## Expected result and verification
 
