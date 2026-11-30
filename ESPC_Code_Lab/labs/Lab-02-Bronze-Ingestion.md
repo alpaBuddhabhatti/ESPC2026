@@ -74,8 +74,8 @@ Optionally test a missing-file failure after the initial load succeeds.
 
 ## Core execution order
 
-1. Import and run the setup notebook (see **Prepare the control and audit tables** below). It creates and populates configuration; no manual INSERT is needed.
-2. Create your authenticated Lakehouse connection.
+1. Create your authenticated Lakehouse connection.
+2. Import and run the setup notebook. It creates and populates configuration; no manual INSERT is needed.
 3. Import the pipeline ZIP, check activity bindings, validate and run.
 4. Check the eleven Bronze counts. Replay and missing-file tests are optional.
 
@@ -444,13 +444,11 @@ perform it in a shared or production environment.
 
 Before continuing, confirm:
 
-* Your restored configuration points to `orders.csv`, and a subsequent normal
-  run has succeeded.
+* The initial normal run succeeded and the configuration points to `orders.csv`. If the optional failure test was performed, restoration and subsequent normal run must also succeed.
 * All eleven Bronze tables and their counts match the source manifest.
 * Each Bronze table contains populated lineage columns.
 * Success records and counts match by run ID and configuration ID.
-* A repeat run skips the previously successful filenames.
-* The controlled failure outcome and any discrepancies are recorded.
+* If performed, the optional replay and controlled failure checks are recorded; otherwise mark them not run.
 
 If a pipeline run exceeds the workshop time, use a prepared Bronze checkpoint
 in your own Lakehouse if provided. Record that the pipeline and any incomplete
