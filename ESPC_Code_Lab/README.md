@@ -14,7 +14,7 @@ Download the repository using **Code > Download ZIP** on the [repository home](h
 
 | Checkpoint | Action |
 |---|---|
-| Lab 1 | Upload 11 operational CSVs plus `ingestion_config.csv` (not `manifest.json`) to Files/source/retail. The Lab 3B feedback CSV is in [data/lab_03b](data/lab_03b/); keep feedback and incremental files separate. |
+| Lab 1 | Upload 11 operational CSVs plus `ingestion_config.csv` to Files/source/retail. The Lab 3B feedback CSV is in [data/lab_03b](data/lab_03b/); keep feedback and incremental files separate. |
 | Lab 2 setup | Import and attach nb_espc26_retail_bronze_setup; run once. It populates config.ingestion_sources from the CSV (13 rows, 11 active) and creates audit tables. No manual INSERT is needed. |
 | Lab 2 pipeline | Import the individual pipeline ZIP; rebind every source and destination, including audit activities, to your own DEV resources. Validate before running. |
 | Lab 3 | Run the Silver notebook after all 11 Bronze tables reconcile. |
@@ -33,7 +33,7 @@ Fabric generates resource and connection IDs. Select your own resources in the p
 * `labs`: Attendee lab guides, Lab 0 through Lab 6
 * `notebooks`: Five notebooks used by the Bronze, Silver, Gold, and AI labs
 * `sql`: Warehouse materialisation and benchmark queries
-* `data`: Synthetic retail source files, incremental files, and manifest
+* `data`: Synthetic retail source files and incremental files
 * `pipeline_templates`: Three existing Fabric pipeline template exports
 * `foundry`: [Foundry agent setup and test](foundry/agent-setup.md)
 * [Fabric portal Git and deployment guide](CICD-Fabric-Portal-Steps.md): Lab 6 versioning, manual promotion, validation steps, portal limits, and a Fabric CLI alternative
@@ -91,7 +91,7 @@ Warehouse already contained Gold table definitions; their data was not
 verified. Do not rerun the first-run Warehouse materialization script over
 those tables. In Test, the setup notebook and the initial ingestion pipeline
 `pl_espc26_ingest_retail` were then run once. All eleven Bronze tables match
-the manifest row counts, carry lineage values, and have matching success and
+the expected Bronze row counts, carry lineage values, and have matching success and
 count audit records. Silver, Gold, AI enrichment, the Warehouse, the Data
 Agent, and the incremental pipelines have not been run or verified in Test.
 Portal deployment is manual and does not establish automated CI/CD.
