@@ -22,7 +22,7 @@ Use Fabric Data Agent and Microsoft Foundry for multiple questions on governed G
 * Warehouse SQL endpoint
 * Optional Fabric Data Agent and Foundry access
 
-## Part 1: Create the Fabric Data Agent
+## Lab 5A — Part 1: Create the Fabric Data Agent
 
 1. In your DEV workspace, select **New item**, then **Data agent**. Name it
    `da_espc26_retail_insights`.
@@ -49,12 +49,12 @@ outputs. Do not include it in the agent unless the data owner explicitly
 permits that use. If included, instruct the agent to label the sentiment and
 summaries as unreviewed AI interpretations and not as proof of causation.
 
-## Part 2: Test the Data Agent
+## Lab 5A — Part 2: Test the Data Agent
 
 Ask:
 
 1. Why did net sales decline in the latest complete period?
-2. Which five products contributed most to the decline?
+2. Which selling products contributed most to the decline?
 3. Which regions and stores require attention?
 4. Are inventory shortages associated with reduced sales?
 5. Which categories have the highest return rate?
@@ -65,7 +65,7 @@ Compare every numerical result, currency, and period with the Warehouse SQL
 result. Treat generated explanations as hypotheses unless the data supports
 them.
 
-## Part 3: Configure the Foundry agent
+## Lab 5B — Part 3: Configure the Foundry agent
 
 1. Publish the tested Fabric Data Agent from its **More items** menu. Keep
    Microsoft Copilot publishing off unless explicitly required.
@@ -156,3 +156,6 @@ The wording varies; generated explanations are not proof of causation.
    separately. Mark unavailable access, connection, or execution **blocked**
    or **not run**; an instructor demonstration does not validate your own
    agent or connection.
+
+
+Next: [Lab 6 — End-to-end validation](Lab-06-End-to-End-Validation.md). If either AI capability is unavailable, record it as blocked and continue with SQL validation.
