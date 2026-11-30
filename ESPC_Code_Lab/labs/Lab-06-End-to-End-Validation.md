@@ -18,7 +18,7 @@ Prove that the complete solution is traceable, reconciled, AI-grounded, and depl
 
 ## Input
 
-* Completed Labs 1 through 5
+* Completed core data Labs 1–4; Lab 5 results if available
 
 The benchmark checks below use the original snapshot path. The workshop DEV
 parent pipeline reported success through Silver, Gold, AI enrichment, and
@@ -27,7 +27,7 @@ your own data and use snapshot benchmarks only when their inputs match.
 
 ## Part 1: Trace one business case
 
-Select a product with a recorded return or a below-reorder inventory snapshot. Trace its source and curated records.
+Trace the supplied order 2, order item 2, return 1 and refund 1 through the source and curated records.
 
 1. Find the original record in `orders.csv`.
 2. Find its related line in `order_items.csv`.
@@ -38,8 +38,8 @@ Select a product with a recorded return or a below-reorder inventory snapshot. T
 7. Find the return in `gold.fact_returns`.
 8. Find the refund in `gold.fact_refunds`.
 9. Run the Warehouse query for the same business key.
-10. Ask the Data Agent to explain the case.
-11. Ask Foundry for the recommended action.
+10. If available, ask the Data Agent to explain the case.
+11. If available, ask Foundry for the recommended action.
 
 ## Trace map
 
@@ -87,9 +87,9 @@ a Fabric CLI alternative for the Test preparation steps.
 
 The lab is complete when:
 
-* One order can be traced from source to AI response
+* One order can be traced from source to Gold and Warehouse; AI trace is checked separately if available
 * Revenue and refund totals reconcile
-* AI responses use the documented measures
+* Available AI responses use the documented measures; unavailable AI is recorded separately
 * Approved target deployment and validation each have their own evidence
 * No unexplained failed validation remains
 
