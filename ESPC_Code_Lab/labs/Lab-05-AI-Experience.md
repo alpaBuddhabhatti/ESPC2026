@@ -29,9 +29,11 @@ Use Fabric Data Agent and Microsoft Foundry for multiple questions on governed G
 2. Select **Add a data source**, choose `wh_espc26_retail` from your own DEV
    workspace, and select **Add**. In the schema browser, select the ten
    operational tables in `gold`. Leave `customer_feedback` unselected.
-3. In **Setup**, open **Agent instructions**. Describe the data source and
-   request evidence-based answers, stated time periods, British pounds
-   (GBP), and separation of observations from hypotheses.
+3. In **Setup**, open **Agent instructions**. Paste the following instructions, adapted from the 30 November DEV Data Agent definition:
+
+   ```text
+   Use only selected operational Gold tables in wh_espc26_retail. Answer from query results; never invent values, sources, dates or reasons. State the period, metric and limitations. Use GBP. Net revenue is SUM(gold.fact_sales.net_revenue), before refunds. Net sales subtracts completed refunds once. Compare September 2025 and September 2026 explicitly; filter Electronics when requested. Percentage change is (current minus prior) / prior, guarding zero denominators. sales_variance is specific to these periods. Inventory snapshots do not prove causation. Avoid double counting facts. Pending refund exposure is the sum of pending amounts. Separate observations from hypotheses; ask for missing evidence. Warehouse copies can be stale. Recommendations require human review.
+   ```
 4. Define how the agent calculates:
    * Net revenue
    * Sales variance
@@ -53,7 +55,7 @@ summaries as unreviewed AI interpretations and not as proof of causation.
 
 Ask:
 
-1. Why did net sales decline in the latest complete period?
+1. How did Electronics net revenue (before refunds) change from September 2025 to September 2026? What evidence may explain the change?
 2. Which selling products contributed most to the decline?
 3. Which regions and stores require attention?
 4. Are inventory shortages associated with reduced sales?
