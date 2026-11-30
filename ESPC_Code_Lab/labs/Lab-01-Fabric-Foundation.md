@@ -24,6 +24,10 @@ Lab 0. Do not reuse the instructor's Lakehouse, Warehouse, or source files.
 * Successful Lab 0 validation
 * Workshop source package
 
+## Required files
+
+From the extracted `data` folder, select `orders.csv`, `order_items.csv`, `products.csv`, `customers.csv`, `stores.csv`, `inventory.csv`, `returns.csv`, `return_items.csv`, `refunds.csv`, `inventory_adjustments.csv`, `campaigns.csv`, and `ingestion_config.csv`. Do not upload feedback or incremental files yet.
+
 ## Steps
 
 1. In Microsoft Fabric, open the new development workspace you created in
@@ -114,3 +118,6 @@ available for ingestion.
    active source has a target and load order. Record the observed results in
    the audit workbook. Investigate missing files or configuration before
    continuing to ingestion.
+
+
+Next: [Lab 2 — Bronze ingestion](Lab-02-Bronze-Ingestion.md).
