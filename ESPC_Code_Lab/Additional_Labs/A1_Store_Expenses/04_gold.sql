@@ -1,5 +1,2 @@
--- Spark SQL; repeat after delta.
-CREATE SCHEMA IF NOT EXISTS gold;
-CREATE OR REPLACE TABLE gold.store_expenses_monthly USING DELTA AS
-SELECT store_id,trunc(expense_date,'MM') AS expense_month,CAST(SUM(amount) AS DECIMAL(18,4)) AS total_expense,COUNT(*) AS expense_count FROM silver.store_expenses GROUP BY store_id,trunc(expense_date,'MM');
-SELECT * FROM gold.store_expenses_monthly ORDER BY store_id;
+-- Warehouse T-SQL preview; no Lakehouse Gold is created.
+SELECT store_id, DATEFROMPARTS(YEAR(expense_date),MONTH(expense_date),1) AS expense_month, CAST(SUM(amount) AS DECIMAL(18,4)) AS total_expense, COUNT(*) AS expense_count FROM [lh_espc26_retail].silver.store_expenses GROUP BY store_id,DATEFROMPARTS(YEAR(expense_date),MONTH(expense_date),1);
