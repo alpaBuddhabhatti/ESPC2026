@@ -295,7 +295,7 @@ rows. Never run this exercise against shared or production data.
 5. Compare the output with the expected counts below. In another notebook
    cell, use `%%sql` followed by, for example,
    `SELECT COUNT(*) AS rows_in_bronze FROM bronze.orders;`. Repeat for each
-   target table to compare its count with the manifest and audit records.
+   target table to compare its count with the expected Bronze counts and audit records.
 6. **Optional replay check:** Run the pipeline again after the successful audit records are visible to
    the SQL analytics endpoint. Check that `FilterActive` has no active items
    and no source copies run. A skipped source creates no new audit record;
@@ -307,7 +307,7 @@ rows. Never run this exercise against shared or production data.
 
 ## Validate the successful run
 
-Compare your results with [the source manifest](../data/manifest.json):
+Compare your results with the expected Bronze counts below:
 
 | Bronze table                   | Expected rows |
 |--------------------------------|--------------:|
@@ -325,7 +325,7 @@ Compare your results with [the source manifest](../data/manifest.json):
 
 Confirm that your run succeeded, each active source has a terminal success
 record with start and end times in `audit.ingestion_runs`, and its read and
-copied counts in `audit.ingestion_counts` match the source manifest and Bronze
+copied counts in `audit.ingestion_counts` match the expected Bronze counts and Bronze
 table. Correlate records using `pipeline_run_id` and `config_id`; the current
 implementation does not populate a separate numeric `audit_id`.
 
@@ -445,7 +445,7 @@ perform it in a shared or production environment.
 Before continuing, confirm:
 
 * The initial normal run succeeded and the configuration points to `orders.csv`. If the optional failure test was performed, restoration and subsequent normal run must also succeed.
-* All eleven Bronze tables and their counts match the source manifest.
+* All eleven Bronze tables and their counts match the expected Bronze counts.
 * Each Bronze table contains populated lineage columns.
 * Success records and counts match by run ID and configuration ID.
 * If performed, the optional replay and controlled failure checks are recorded; otherwise mark them not run.
@@ -466,7 +466,7 @@ the table above apply to the original snapshot, before Lab 02_1.
    the copied row counts.
 2. In a notebook attached to your `lh_espc26_retail`, run the audit query in
    **Run a prepared pipeline** using that run ID. Compare each source's
-   `rows_read` and `rows_copied` with the manifest and the Bronze count table
+   `rows_read` and `rows_copied` with the expected Bronze counts and the Bronze count table
    above. Run the provided Bronze count query for each target.
 3. Inspect sample rows in each Bronze table for populated `_source_file`,
    `_ingestion_timestamp`, and `_pipeline_run_id`. If you performed the
