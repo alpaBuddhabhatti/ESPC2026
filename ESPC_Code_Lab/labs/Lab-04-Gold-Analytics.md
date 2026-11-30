@@ -15,7 +15,7 @@ Ten operational Gold tables: four dimensions, three facts, inventory_health, sal
 Compare Warehouse fact counts and revenue with Lakehouse Silver order items; reconcile return quantities, refund totals by status and inventory risk. Investigate discrepancies before continuing.
 
 ## Important
-The old Silver-to-Gold and feedback-to-Gold notebooks write Lakehouse Gold. Do not run them. The old incremental pipeline export may still invoke them: do not run that parent pipeline unchanged. Optional feedback publication and additional labs require migration to the Warehouse-only pattern before use.
+The old Silver-to-Gold and feedback-to-Gold notebooks write Lakehouse Gold. Do not run them. The old incremental pipeline export may still invoke them: follow Lab 2.1 to remove those activities before running. For optional feedback, confirm the latest Lab 3B run succeeded and the printed run ID matches the Silver status, then run [warehouse_feedback.sql](../sql/warehouse_feedback.sql) in Warehouse. Keep feedback excluded from the Data Agent until reviewed.
 
 The new SQL has been statically translated from the original Spark logic, not executed in Fabric. Validate schema compatibility and benchmark results before relying on it.
 
