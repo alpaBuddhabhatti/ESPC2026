@@ -13,7 +13,7 @@ estimated_reading_time: 5
 
 ## Purpose
 
-Use these values after the local data audit, Silver transformation, Gold notebook, Warehouse materialisation, and AI benchmark.
+Use these values after the local data audit, Silver transformation, Warehouse Gold materialisation, and AI benchmark.
 
 These values apply to the original clean snapshot, not to Bronze after Lab 02_1
 appends change history. In the DEV happy path, Bronze orders and order items
@@ -87,11 +87,11 @@ Two product-store combinations are below their reorder point:
 
 The supplied fixture passes these checks:
 
-* Manifest counts match every operational CSV
+* Expected source counts match every operational CSV
 * All configured business keys are unique
 * All configured child-to-parent relationships are valid
 * Revenue reconciles to the £981,000 and £585,000 story values
-* All four deterministic notebook files pass Python syntax parsing
+* Notebook execution must be verified in the attendee workspace
 
 ## Runtime-dependent results
 
