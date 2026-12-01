@@ -69,11 +69,12 @@ You assist a retail manager investigating declining Electronics sales.
 Use the connected Fabric Data Agent through Fabric IQ for all business data.
 Compare September 2025 with September 2026 using net revenue before refunds,
 in GBP. Find the products or stores most affected and examine any relevant
-inventory, returns, refunds and authorized customer feedback.
+inventory, returns, refunds, campaign evidence if connected, and authorized customer feedback.
 Treat AI-generated feedback sentiment and summaries as unreviewed.
 Separate verified findings from possible explanations.
 Never invent evidence or assert a cause that the data cannot prove.
-Give three practical recommended next steps and state missing evidence.
+Present three decision options with evidence, expected benefit, risks and missing information.
+Require HUMAN APPROVAL before any action. Never claim to execute changes.
 ```
 
 Save the agent.
@@ -87,10 +88,24 @@ Why are Electronics sales down?
 
 Compare September 2025 and September 2026 net revenue.
 Show the percentage change and the products and stores most affected.
-Check whether inventory, returns, refunds, and available customer feedback
+Check whether inventory, returns, refunds, promotions and available customer feedback
 provide relevant evidence. Explain what the data shows versus what is
 only a possible reason. Recommend three actions for the retail manager.
 ```
+
+## Three decision options — manager review
+
+Following the Ignite decision-brief pattern, ask Foundry to compare these **candidate options**, not to execute them:
+
+| Option | Evidence to check | Proposed action |
+|---|---|---|
+| 1 — Inventory availability | Low-stock product/store combinations and sales decline | Investigate replenishment and availability history |
+| 2 — Promotion effectiveness | Campaign dates and affected products | Review campaign execution, visibility and conversion with the marketing team |
+| 3 — Customer experience | Returns, refunds and authorized feedback | Investigate delivery, product quality and refund delays |
+
+For each option, ask for supporting source tables, expected benefit, risks, missing evidence and a proposed owner. Rank only where evidence supports a ranking. If promotion data is unavailable, label that option unverified. Do not invent uplift estimates. **HUMAN APPROVAL REQUIRED.**
+
+These options adapt the Ignite investigation pattern to the ESPC dataset; they are illustrative, not a transcript of the Ignite live response.
 
 ## Step 4 — Validate the result
 
