@@ -6,18 +6,40 @@ Welcome to the companion repository for **Building an AI-Ready Analytics Platfor
 
 This tutorial explores how to build an end-to-end analytics platform with Microsoft Fabric and extend trusted analytics data into AI-powered experiences. The session is hands-on: attendees will follow guided exercises in **their own Microsoft Fabric and Azure environments**.
 
-## Workshop materials
+## Attendee index — start here
 
-The workshop materials are prepared for the hands-on tutorial. Start with the Code Lab package: download and extract it, open its internal `README.md`, and follow Lab 0 before proceeding through the exercises. Use the presentation and supplementary guides alongside the labs.
+Open the resources below directly from GitHub. Follow the numbered labs in order; optional exercises can be skipped. For the latest execution steps, use the linked Markdown labs rather than older supplementary documents.
 
-| Resource | Purpose |
+| Resource | Link / purpose |
 | --- | --- |
-| Code Lab package | Lab instructions, datasets, notebooks, SQL, pipeline templates and Foundry configuration |
-| Workshop PowerPoint | Platform concepts, architecture and guided demonstrations |
-| Fabric and Foundry hands-on guide | Step-by-step Data Agent, Foundry, Git, deployment and optional Rayfin exercises |
-| Fabric and Foundry integration reference | Integration patterns, security, accuracy and scaling |
+| [Start here](ESPC_Code_Lab/START_HERE.md) | Attendee instructions |
+| [Presentation (PPT)](Docs/ESPC%202026%20_%20Building%20an%20AI-Ready%20Analytics%20Platform%20with%20Microsoft%20Fabric%20and%20Foundry.pptx) | Workshop slides |
+| [Prerequisites](Docs/ESPC2026_Attendee_Prerequisites.docx) | Access and environment requirements |
+| [Sample data](ESPC_Code_Lab/data) | Retail CSVs, incremental files and feedback |
+| [Notebooks](ESPC_Code_Lab/notebooks) | Bronze setup, Silver and AI enrichment |
+| [Pipeline templates](ESPC_Code_Lab/pipeline_templates) | Full and incremental ingestion |
+| [SQL scripts](ESPC_Code_Lab/sql) | Warehouse Gold and benchmark queries |
+| [Data Agent prompts](Docs/ESPC2026_Fabric_Data_Agent_Prompts.txt) | Supplementary prompts |
+| [Foundry prompts](Docs/ESPC2026_Microsoft_Foundry_Prompts.txt) | Supplementary prompts |
+| [Workshop Q&A](WORKSHOP_QA.md) | Questions, answers and references |
+| [Additional labs](ESPC_Code_Lab/Additional_Labs/README.md) | Optional practice |
+| [CI/CD guide](ESPC_Code_Lab/CICD-Fabric-Portal-Steps.md) | Separate optional deployment exercise |
+| [Production notes](ESPC_Code_Lab/Production-Notes-and-Permissions.md) | Permissions and implementation considerations |
+| [Integration reference](Docs/ESPC2026_Fabric_Foundry_Integration_and_Best_Practices.docx) | Supplementary integration guidance |
 
-Inside the extracted Code Lab package, start with `labs/Lab-00-Environment-Setup.md`. Use `EXPECTED RESULTS.md` for validation and `CICD-Fabric-Portal-Steps.md` for the deployment exercise.
+## Lab index — follow in order
+
+| Lab | Instructions | Outcome |
+| --- | --- | --- |
+| 0 | [Open Lab 0](ESPC_Code_Lab/labs/Lab-00-Environment-Setup.md) | Create DEV, TST and PRD workspaces |
+| 1 | [Open Lab 1](ESPC_Code_Lab/labs/Lab-01-Fabric-Foundation.md) | Prepare Lakehouse and source files |
+| 2 | [Open Lab 2](ESPC_Code_Lab/labs/Lab-02-Bronze-Ingestion.md) | Full Bronze ingestion |
+| 2.1 (optional) | [Open Lab 2.1 (optional)](ESPC_Code_Lab/labs/Lab-02_1-Incremental-Retail.md) | Incremental Bronze ingestion only |
+| 3 | [Open Lab 3](ESPC_Code_Lab/labs/Lab-03-Silver-Transformation.md) | Standardise and validate Silver |
+| 3B (optional) | [Open Lab 3B (optional)](ESPC_Code_Lab/labs/Lab-03B-AI-Functions.md) | Enrich customer feedback |
+| 4 | [Open Lab 4](ESPC_Code_Lab/labs/Lab-04-Gold-Analytics.md) | Build Gold directly in Warehouse |
+| 5 | [Open Lab 5](ESPC_Code_Lab/labs/Lab-05-AI-Experience.md) | Create and test Fabric Data Agent, with optional feedback |
+| 6 | [Open Lab 6](ESPC_Code_Lab/labs/Lab-06-End-to-End-Validation.md) | Connect Foundry via Fabric IQ and investigate why sales are down |
 
 ## Platform overview
 
@@ -29,7 +51,7 @@ Microsoft Foundry is an Azure platform for building and managing AI applications
 
 1. Design an AI-ready analytics platform using Microsoft Fabric.
 2. Build metadata-driven initial and incremental ingestion pipelines.
-3. Implement Bronze, Silver and Gold Lakehouse transformations with notebooks.
+3. Implement Bronze and Silver in the Lakehouse, and build Gold directly in the Warehouse.
 4. Enrich customer feedback using AI Functions and serve curated data through a Warehouse.
 5. Configure a Fabric Data Agent and connect it to Microsoft Foundry through Fabric IQ.
 6. Explore Git integration and manual DEV-to-TEST deployment and validation.
@@ -75,20 +97,7 @@ Before starting the labs, confirm that you can:
 
 If any of these checks fail, contact your organisation's Fabric or Azure administrator **before the tutorial**. Feature-specific exercises may have alternate guided or demonstration paths.
 
-## Hands-on journey
-
-| Lab | Focus | Expected outcome |
-| --- | --- | --- |
-| 0 | Environment setup | Confirm workspace, capacity and access. |
-| 1 | Fabric foundation | Create the Lakehouse and prepare source files. |
-| 2 | Bronze ingestion | Run metadata-driven ingestion. |
-| 2.1 | Incremental retail | Explore incremental ingestion and validation. |
-| 3 | Silver transformation | Standardise and validate retail data. |
-| 3B | AI Functions | Enrich customer feedback. |
-| 4 | Gold analytics | Build curated data and Warehouse analytics. |
-| 5 | AI experience | Configure Data Agent and Foundry integration. |
-| 6 | End-to-end validation | Explore Git and manual DEV-to-TEST deployment. |
-| 7 (optional) | Rayfin | Explore a Fabric App using fixed demonstration data. |
+## Workshop scenario
 
 **Scenario:** Maya, a retail director, asks why Electronics sales are down. Build a trusted analytics foundation, investigate sales, inventory and refunds, and use AI to explain the evidence. The baseline compares September 2025 (£981,000) with September 2026 (£585,000), a 40.4% decline in discount-adjusted line sales before refunds. Supporting evidence does not by itself establish causation.
 
@@ -97,20 +106,20 @@ If any of these checks fail, contact your organisation's Fabric or Azure adminis
 The prepared workshop materials contain:
 
 - **Sample datasets** — synthetic retail data for the hands-on exercises.
-- **Notebooks** — guided Bronze, Silver and Gold processing examples.
+- **Notebooks** — guided Bronze, Silver and AI enrichment examples.
 - **SQL scripts** — Warehouse objects and analytical queries.
 - **Pipeline examples and metadata** — reusable ingestion patterns.
 - **AI examples** — Data Agent and Foundry configuration, prompts and guidance.
 - **Lab documentation** — step-by-step instructions, expected outcomes and troubleshooting.
 - **Presentation slides** — tutorial PowerPoint and supporting architecture diagrams.
 
-Most activities run in browser-based Microsoft services. The optional Rayfin exercise requires Node.js/npm.
+Most activities run in browser-based Microsoft services. 
 
 ## Scope and limitations
 
 This is a practical introduction to an AI-ready Fabric architecture. The tutorial **does not** cover Azure tenant setup, advanced Power BI modelling, real-time streaming architecture, enterprise networking, a full Microsoft Purview governance rollout, legacy platform migrations or advanced DevOps automation beyond introductory CI/CD concepts.
 
-The supplementary beginner guide covers Foundry project creation and model deployment where permissions allow. The Rayfin exercise is optional and requires Node.js/npm and supported Fabric Apps settings.
+The supplementary beginner guide covers Foundry project creation and model deployment where permissions allow. 
 
 The complete package has not been validated end to end in a clean attendee environment. Pipeline connections must be rebound; the proposed Warehouse refresh SQL requires live validation. Manual deployment is not automated CI/CD.
 
