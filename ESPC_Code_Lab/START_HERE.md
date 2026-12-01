@@ -70,7 +70,7 @@ The five Copy activities are inside ForEachSource. Preserve dynamic expressions,
 | campaigns | 1 |
 | Total | 321 |
 
-Replay and controlled failure exercises are optional. Never rerun full load after incremental changes; eligible full loads replace data and schema.
+[Replay and controlled failure exercises](Optional_Resources/Bronze-Advanced-Checks.md) are optional. Never rerun full load after incremental changes; eligible full loads replace data and schema.
 
 ## 5. Continue in order
 
@@ -78,14 +78,13 @@ For each imported notebook, attach your own default Lakehouse before running. Ru
 
 | Lab | File / action |
 |---|---|
+| [2.1 — Optional incremental](labs/Lab-02_1-Incremental-Retail.md) | Append incremental Bronze files after Lab 2. |
 | [3 — Silver](labs/Lab-03-Silver-Transformation.md) | Import and run [Silver notebook](notebooks/nb_espc26_silver_metadata.ipynb); check quality gates. |
 | [3B — Optional AI](labs/Lab-03B-AI-Functions.md) | Download [customer_feedback.csv](data/lab_03b/customer_feedback.csv) from its separate GitHub folder and upload the CSV to Files/source/retail, import and run [AI enrichment notebook](notebooks/nb_espc26_ai_enrichment.ipynb) if available. |
 | [4 — Gold](labs/Lab-04-Gold-Analytics.md) | Run [warehouse_materialise.sql](sql/warehouse_materialise.sql) in Warehouse for first creation, or [warehouse_refresh.sql](sql/warehouse_refresh.sql) for existing tables. |
 | Lab 4 validation | Run [benchmark.sql](sql/benchmark.sql) in Warehouse and reconcile with Lakehouse Silver. |
-| [5A — Fabric Data Agent](labs/Lab-05-AI-Experience.md) | Create agent, select your own Warehouse Gold tables, configure instructions, test and publish. |
-| [5B — Foundry](labs/Lab-05-AI-Experience.md) | Create agent with approved model, connect published Data Agent using supported Fabric IQ tool, test against SQL. |
-| [6 — End-to-end](labs/Lab-06-End-to-End-Validation.md) | Validate source-to-Gold and available AI evidence; optional deployment exercise. |
-| [2.1 — Optional incremental](labs/Lab-02_1-Incremental-Retail.md) | Only after baseline; follow separate configuration and child-before-parent import steps. |
+| [5 — Fabric Data Agent](labs/Lab-05-AI-Experience.md) | Create, test and publish the Data Agent. |
+| [6 — Foundry + Fabric IQ](labs/Lab-06-End-to-End-Validation.md) | Connect the published Data Agent and investigate why sales are down. |
 
 Baseline Electronics net revenue before refunds: September 2025 GBP 981,000; September 2026 GBP 585,000; decline 40.4% rounded. Refresh Warehouse Gold after Silver changes. The first-run CTAS script is not a refresh script.
 
