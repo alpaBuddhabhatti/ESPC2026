@@ -83,6 +83,7 @@ For each imported notebook, attach your own default Lakehouse before running. Ru
 | [3B — Optional AI](labs/Lab-03B-AI-Functions.md) | Download [customer_feedback.csv](data/lab_03b/customer_feedback.csv) from its separate GitHub folder and upload the CSV to Files/source/retail, import and run [AI enrichment notebook](notebooks/nb_espc26_ai_enrichment.ipynb) if available. |
 | [4 — Gold](labs/Lab-04-Gold-Analytics.md) | Run [warehouse_materialise.sql](sql/warehouse_materialise.sql) in Warehouse for first creation, or [warehouse_refresh.sql](sql/warehouse_refresh.sql) for existing tables. |
 | Lab 4 validation | Run [benchmark.sql](sql/benchmark.sql) in Warehouse and reconcile with Lakehouse Silver. |
+| [4.1 — SQL investigation](labs/Lab-04_1-SQL-Sales-Investigation.md) | Investigate sales, inventory, refunds and campaigns using SQL. |
 | [5 — Fabric Data Agent](labs/Lab-05-AI-Experience.md) | Create, test and publish the Data Agent. |
 | [6 — Foundry + Fabric IQ](labs/Lab-06-End-to-End-Validation.md) | Connect the published Data Agent and investigate why sales are down. |
 
