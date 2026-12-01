@@ -39,6 +39,7 @@ Open the resources below directly from GitHub. Follow the numbered labs in order
 | 3 | [Open Lab 3](ESPC_Code_Lab/labs/Lab-03-Silver-Transformation.md) | Standardise and validate Silver |
 | 3B (optional) | [Open Lab 3B (optional)](ESPC_Code_Lab/labs/Lab-03B-AI-Functions.md) | Enrich customer feedback |
 | 4 | [Open Lab 4](ESPC_Code_Lab/labs/Lab-04-Gold-Analytics.md) | Build Gold directly in Warehouse |
+| 4.1 | [SQL sales investigation](ESPC_Code_Lab/labs/Lab-04_1-SQL-Sales-Investigation.md) | Investigate the decline using SQL before AI |
 | 5 | [Open Lab 5](ESPC_Code_Lab/labs/Lab-05-AI-Experience.md) | Create and test Fabric Data Agent, with optional feedback |
 | 6 | [Open Lab 6](ESPC_Code_Lab/labs/Lab-06-End-to-End-Validation.md) | Connect Foundry via Fabric IQ and investigate why sales are down |
 
