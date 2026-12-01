@@ -10,7 +10,7 @@ description: Workshop labs, Fabric code, data, and Foundry setup resources
 
 Download the repository using **Code > Download ZIP** on the [repository home](https://github.com/alpaBuddhabhatti/ESPC2026), extract the outer ZIP, and open this README. Keep the individual pipeline ZIPs intact for Fabric import.
 
-**Core route:** Lab 0 → Lab 1 → Lab 2 → Lab 3 → Lab 4 → Lab 5 → Lab 6. Lab 3B is optional and may be completed between Labs 3 and 4 if AI access is available. Complete and record the clean snapshot benchmark before attempting Lab 2.1. Lab 2.1 is an advanced extension; after it, refresh Silver, Gold and Warehouse copies and revalidate the agents against current data. Do not compare changed data to the original snapshot benchmark.
+**Core route:** Lab 0 → Lab 1 → Lab 2 → optional Lab 2.1 (Bronze only) → Lab 3 → optional Lab 3B → Lab 4 (Warehouse Gold) → Lab 4.1 (SQL investigation) → Lab 5 (Data Agent) → Lab 6 (Foundry). Use current data for benchmarks after incremental ingestion.
 
 | Checkpoint | Action |
 |---|---|
@@ -18,9 +18,10 @@ Download the repository using **Code > Download ZIP** on the [repository home](h
 | Lab 2 setup | Import and attach nb_espc26_retail_bronze_setup; run once. It populates config.ingestion_sources from the CSV (13 rows, 11 active) and creates audit tables. No manual INSERT is needed. |
 | Lab 2 pipeline | Import the individual pipeline ZIP; rebind every source and destination, including audit activities, to your own DEV resources. Validate before running. |
 | Lab 3 | Run the Silver notebook after all 11 Bronze tables reconcile. |
-| Lab 4 | Run operational Gold, then materialise Warehouse tables once and compare SQL results. |
-| Lab 5 | Publish the Data Agent, then configure Foundry if eligible. |
-| Lab 6 | Deploy definitions to TEST only with approval; rebind, prepare target data and validate separately. |
+| Lab 4 | Build Gold directly in Warehouse from Silver. |
+| Lab 4.1 | Investigate sales using SQL. |
+| Lab 5 | Investigate using the Data Agent and publish it. |
+| Lab 6 | Connect Foundry through Fabric IQ and compare three decision options. |
 
 Do not proceed past a failed required checkpoint. Record optional features as blocked or not run. The templates remain unverified in a clean attendee workspace.
 
@@ -31,12 +32,12 @@ Fabric generates resource and connection IDs. Select your own resources in the p
 ## Contents
 
 * `labs`: Attendee lab guides, Lab 0 through Lab 6
-* `notebooks`: Five notebooks used by the Bronze, Silver, Gold, and AI labs
+* `notebooks`: Three active notebooks for Bronze, Silver and AI; two retired Gold notebooks must not be run
 * `sql`: Warehouse materialisation and benchmark queries
 * `data`: Synthetic retail source files and incremental files
 * `pipeline_templates`: Three existing Fabric pipeline template exports
 * `foundry`: [Foundry agent setup and test](foundry/agent-setup.md)
-* [Fabric portal Git and deployment guide](CICD-Fabric-Portal-Steps.md): Lab 6 versioning, manual promotion, validation steps, portal limits, and a Fabric CLI alternative
+* [Fabric portal Git and deployment guide](CICD-Fabric-Portal-Steps.md): Optional versioning, manual promotion, validation steps, portal limits, and a Fabric CLI alternative
 * [Production notes, tips, and permissions](Production-Notes-and-Permissions.md): load patterns beyond the labs, other source types, tips for each lab, optimization points, and the access needed for Fabric, Data Agent, Fabric IQ, and Foundry
 * [EXPECTED RESULTS.md](EXPECTED%20RESULTS.md): data expectations referenced by the labs
 * [Metadata and Pipeline Audit Contract.md](Metadata%20and%20Pipeline%20Audit%20Contract.md): ingestion configuration and audit reference
@@ -53,23 +54,23 @@ own Lakehouse and configure your own connections.
 4. [Lab 3: Silver transformation](labs/Lab-03-Silver-Transformation.md)
 5. [Lab 3B: AI Functions (optional)](labs/Lab-03B-AI-Functions.md)
 6. [Lab 4: Gold analytics](labs/Lab-04-Gold-Analytics.md)
-7. [Lab 5: AI experience](labs/Lab-05-AI-Experience.md)
-8. [Lab 6: End-to-end validation](labs/Lab-06-End-to-End-Validation.md)
+7. [Lab 4.1: SQL sales investigation](labs/Lab-04_1-SQL-Sales-Investigation.md)
+8. [Lab 5: AI experience](labs/Lab-05-AI-Experience.md)
+9. [Lab 6: Foundry investigation](labs/Lab-06-End-to-End-Validation.md)
 
-**Optional extension after the core route:** [Lab 2.1: Incremental retail](labs/Lab-02_1-Incremental-Retail.md).
+**Optional extension immediately after Lab 2:** [Lab 2.1: Incremental retail](labs/Lab-02_1-Incremental-Retail.md).
 
 The architecture diagrams that the labs refer to are in the workshop
 presentation.
 
 ## Pipeline template limitations
 
-The 30 November DEV Git definitions were reviewed separately from the attendee ZIPs. Lab 2.1 uses config.ingestion_sources_incremental and discovers CSV files by folder; the Bronze setup notebook does not create that separate table. Follow Lab 2.1's configuration instructions only after the baseline. The supplied ZIPs remain unchanged and require verification.
+The 30 November DEV Git definitions were reviewed separately from the attendee ZIPs. Lab 2.1 uses config.ingestion_sources_incremental and discovers CSV files by folder; the Bronze setup notebook does not create that separate table. Follow Lab 2.1's configuration instructions after verifying initial Bronze counts. The supplied ZIPs remain unchanged and require verification.
 
 The pipeline templates have not been validated by import and execution in a
 clean attendee workspace. They contain references to the original DEV
 environment and must be reviewed and rebound before use or distribution.
-The incremental parent export predates the verified live Silver, Gold, and AI
-activities; configure those activities separately and validate the result.
+Keep the incremental parent Bronze-only. Remove downstream transformation and AI activities if present, as described in Lab 2.1.
 The templates are not a completed CI/CD deployment.
 
 ## Foundry
