@@ -22,6 +22,7 @@ Open the resources below directly from GitHub. Follow the numbered labs in order
 | [Data Agent prompts](Docs/ESPC2026_Fabric_Data_Agent_Prompts.txt) | Supplementary prompts |
 | [Foundry prompts](Docs/ESPC2026_Microsoft_Foundry_Prompts.txt) | Supplementary prompts |
 | [Workshop Q&A](WORKSHOP_QA.md) | Questions, answers and references |
+| [Useful learning resources](USEFUL_RESOURCES.md) | Public Fabric, Data Agent and AI articles |
 | [Additional labs](ESPC_Code_Lab/Additional_Labs/README.md) | Optional practice |
 | [CI/CD guide](ESPC_Code_Lab/CICD-Fabric-Portal-Steps.md) | Separate optional deployment exercise |
 | [Production notes](ESPC_Code_Lab/Production-Notes-and-Permissions.md) | Permissions and implementation considerations |
