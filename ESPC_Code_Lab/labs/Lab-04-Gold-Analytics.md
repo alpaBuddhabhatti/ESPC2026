@@ -19,4 +19,4 @@ The old Silver-to-Gold and feedback-to-Gold notebooks write Lakehouse Gold. Do n
 
 The new SQL has been statically translated from the original Spark logic, not executed in Fabric. Validate schema compatibility and benchmark results before relying on it.
 
-Next: [Lab 5 — Data Agent and Foundry](Lab-05-AI-Experience.md).
+Next: [Lab 4.1 — SQL sales investigation](Lab-04_1-SQL-Sales-Investigation.md).
