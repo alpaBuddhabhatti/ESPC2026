@@ -41,7 +41,7 @@ Main question: Why are Electronics sales down?
 
 ## Before starting
 
-1. Complete [Lab 4](Lab-04-Gold-Analytics.md). Confirm `wh_espc26_retail` contains the operational Gold tables and that [benchmark.sql](../sql/benchmark.sql) runs.
+1. Complete [Lab 4.1 — SQL investigation](Lab-04_1-SQL-Sales-Investigation.md). Confirm `wh_espc26_retail` contains the operational Gold tables and that [benchmark.sql](../sql/benchmark.sql) runs.
 2. **Optional feedback:** Complete [Lab 3B](Lab-03B-AI-Functions.md), validate eight enriched feedback rows, and follow Lab 4 to publish `gold.customer_feedback` using [warehouse_feedback.sql](../sql/warehouse_feedback.sql). If this step was not completed successfully, skip feedback questions.
 3. You need permission to create a Fabric Data Agent. Foundry configuration is covered in Lab 6.
 
@@ -57,18 +57,21 @@ Main question: Why are Electronics sales down?
    - `inventory_health` — possible stock constraints
    - `fact_returns`, `return_performance` and `fact_refunds` — returns and refund context
 
+   **Promotion evidence:** Add the Lakehouse SQL analytics endpoint as an additional supported Data Agent source and select only `silver.campaigns`, if your environment permits. This is curated Silver campaign context, not a new Gold table. If unavailable, use the Lab 4.1 SQL campaign result separately and label it as manually supplied evidence; do not claim the agent retrieved it.
+
 5. **Optional customer feedback:** If `gold.customer_feedback` exists and your data owner permits unreviewed AI-generated fields to be queried, also select `gold.customer_feedback`. Its `sentiment` and `summary` are AI-generated with `review_status = 'pending'`; they are not approved evidence or proof of the cause. Keep the original `feedback_text` available when interpreting them.
 6. In **Setup → Agent instructions**, paste:
 
    ```text
    You help investigate the question: Why did Electronics sales decline?
 
-   Query only the selected tables in wh_espc26_retail.gold.
+   Query only selected Warehouse Gold tables and, if connected, silver.campaigns.
    Compare September 2025 and September 2026 explicitly.
    Sales means SUM(fact_sales.net_revenue), in GBP, before refunds.
    Calculate percentage change as 100 * (current - prior) / prior;
    handle a zero prior period safely.
-   Investigate products, stores, inventory, returns and refunds.
+   Investigate products, stores, inventory, returns, refunds and campaign dates if available.
+   Campaign dates do not establish promotion effectiveness or execution failure.
    Do not double count refunds or interpret correlation as causation.
 
    If customer_feedback is available, consider feedback_text alongside
@@ -90,8 +93,9 @@ Ask these questions **in order**:
 1. **What happened?** “How did Electronics net revenue change between September 2025 and September 2026? Give both totals and the percentage change.”
 2. **Where?** “Which products and stores contributed most to the Electronics decline?”
 3. **What other evidence exists?** “Do inventory levels, returns or refunds suggest issues we should investigate? Separate facts from possible explanations.”
-4. **What are customers saying?** *(Only if feedback is available and authorized)* “Summarize customer feedback associated with the relevant products. Quote or paraphrase the source feedback text, identify themes, and clearly label AI sentiment and summaries as unreviewed.”
-5. **Decision:** “Based on all available evidence, what are three actions a retail manager should investigate next? State what we still cannot prove.”
+4. **Promotion investigation:** “Which Electronics products had campaigns during September 2026? Could promotion issues be a hypothesis? State what campaign data is missing, including execution and effectiveness metrics.” If the campaign source is unavailable, report that limitation.
+5. **What are customers saying?** *(Only if feedback is available and authorized)* “Summarize customer feedback associated with the relevant products. Quote or paraphrase the source feedback text, identify themes, and clearly label AI sentiment and summaries as unreviewed.”
+6. **Decision:** “Based on all available evidence, what are three actions a retail manager should investigate next? State what we still cannot prove.”
 
 **Verify the first answer against [benchmark.sql](../sql/benchmark.sql).** For the original fixture, September Electronics net revenue is **£981,000 in 2025** and **£585,000 in 2026**: a decline of approximately **40.4%**. Do not hard-code these values in agent instructions; they may change after incremental loads.
 
