@@ -1,5 +1,5 @@
 ---
-title: Lab 5 - Investigate Why Sales Declined with Fabric Data Agent and Foundry
+title: Lab 5 - Investigate Why Sales Declined with Fabric Data Agent
 description: Use trusted Warehouse sales evidence and enriched customer feedback to investigate an Electronics sales decline
 author: Alpa Buddhabhatti
 ms.date: 2026-12-01
@@ -12,13 +12,13 @@ keywords:
 estimated_reading_time: 15
 ---
 
-# Lab 5 — Why Are Sales Down? Data Agent + Customer Feedback + Foundry
+# Lab 5 — Why Are Sales Down? Data Agent + Customer Feedback
 
 ## Objective
 
 Answer one business question: **Why did Electronics sales decline from September 2025 to September 2026?**
 
-Use one Fabric Data Agent, `da_espc26_retail_insights`, to investigate sales, inventory, returns and refunds in the Warehouse. If you completed the optional [Lab 3B feedback enrichment](Lab-03B-AI-Functions.md), use the customer feedback as **additional context** for the same investigation. Then connect the published Data Agent to a Foundry agent.
+Use one Fabric Data Agent, `da_espc26_retail_insights`, to investigate sales, inventory, returns and refunds in the Warehouse. If you completed the optional [Lab 3B feedback enrichment](Lab-03B-AI-Functions.md), use the customer feedback as **additional context** for the same investigation. Publish the Data Agent for the Foundry connection in Lab 6.
 
 **Do not create a second feedback agent for this core lab.** Feedback is an optional additional data source for the *same* Data Agent, not a separate refund or sentiment scenario.
 
@@ -36,14 +36,14 @@ Main question: Why are Electronics sales down?
                     |
        Data Agent evidence and limitations
                     |
-        Foundry agent: explanation + actions
+        Publish for Lab 6
 ```
 
 ## Before starting
 
 1. Complete [Lab 4](Lab-04-Gold-Analytics.md). Confirm `wh_espc26_retail` contains the operational Gold tables and that [benchmark.sql](../sql/benchmark.sql) runs.
 2. **Optional feedback:** Complete [Lab 3B](Lab-03B-AI-Functions.md), validate eight enriched feedback rows, and follow Lab 4 to publish `gold.customer_feedback` using [warehouse_feedback.sql](../sql/warehouse_feedback.sql). If this step was not completed successfully, skip feedback questions.
-3. You need permission to create a Fabric Data Agent. Foundry access and the Fabric IQ Data Agent connection are optional if unavailable.
+3. You need permission to create a Fabric Data Agent. Foundry configuration is covered in Lab 6.
 
 ## Part A — Create the Fabric Data Agent
 
@@ -97,35 +97,9 @@ Ask these questions **in order**:
 
 For optional feedback, check the eight source rows and the `pending` review status against [Lab 3B](Lab-03B-AI-Functions.md). If feedback is missing, the agent should say it is unavailable—not invent customer opinions.
 
-## Part C — Connect the Data Agent to Foundry (optional)
+## Part C — Publish the Data Agent
 
-1. Publish the tested Fabric Data Agent.
-2. Open an approved Microsoft Foundry project and create a text agent named `retail-insights-agent` using an available model deployment.
-3. Under **Tools → Add**, select **Fabric IQ (OneLake Catalog)** if available, filter by **Data agent**, and connect the published `da_espc26_retail_insights`.
-4. In Foundry agent instructions, say:
-
-   ```text
-   Your goal is to help a retail manager investigate why Electronics
-   sales declined between September 2025 and September 2026.
-   Use the connected Fabric Data Agent for Warehouse evidence.
-   Include customer feedback only if the Data Agent has approved access.
-   Report verified numbers, customer themes, possible explanations,
-   missing evidence, and three practical next steps.
-   Never claim to know the cause without supporting evidence.
-   ```
-
-5. Ask:
-
-   ```text
-   Why are Electronics sales down? Compare September 2025 and 2026,
-   investigate products, stores, inventory, returns, refunds and
-   any available customer feedback. What is supported by data,
-   what remains uncertain, and what should we do next?
-   ```
-
-6. Confirm the Foundry agent calls the connected Fabric Data Agent and check its numbers against the same Warehouse benchmark.
-
-The Fabric IQ connection may be a preview capability and may not be enabled for every attendee. Check your environment's permissions and availability. If unavailable, finish Part B; do not report Foundry execution as complete.
+Publish the tested `da_espc26_retail_insights`. Confirm it is available for the next lab.
 
 ## Expected result
 
